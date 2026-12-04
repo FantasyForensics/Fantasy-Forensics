@@ -6733,8 +6733,8 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
              playoff odds, ROS projections, and the real remaining
              schedule, so a separate strength blend is redundant.
              cpScore is the RAW champ probability from the one shared
-             sim (playoff × bracket — buildSeasonSim's champ field),
-             ×100, shown to 1 decimal. The sort uses the EXACT champ
+             sim (championships counted over simulated bracket paths
+             — buildSeasonSim's champ field), ×100, shown to 1 decimal. The sort uses the EXACT champ
              value, never the rounded score, so rounding can never
              tie or flip the order. The 99% cap / <1% floor are
              display-only for odds surfaces (oddsPct) and never feed
@@ -7158,8 +7158,10 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
         return oddsPct(res.playoff);
       }
       /* Conditional title odds — the headline title number everywhere.
-         The engine decomposes title odds as P(playoffs) × P(win the
-         bracket | in); the second factor (result.bracket) is the
+         The engine counts championships over simulated bracket
+         paths, so title odds factor as P(playoffs) × P(win the
+         bracket | in) on the raw counts; the second factor
+         (result.bracket) is the
          honest "how dangerous is this team once it's in" number, and
          it's what title displays lead with, because the unconditional
          product mostly re-prices the playoff odds already shown beside
@@ -11770,7 +11772,54 @@ ${rdP ? "" : `
           /* Batch 1 (audit Area 2 F7): ties count as half a win. */
           const baseW = teams.map(t => { const rp = String(t.record || "0").split("-").map(Number); return (rp[0] || 0) + 0.5 * (rp[2] || 0); });
           const basePF = teams.map(t => t.pf);
-          const aggW = new Array(NTEAMS).fill(0), aggPO = new Array(NTEAMS).fill(0), aggBye = new Array(NTEAMS).fill(0);
+          const aggW = new Array(NTEAMS).fill(0), aggPO = new Array(NTEAMS).fill(0), aggBye = new Array(NTEAMS).fill(0), aggChamp = new Array(NTEAMS).fill(0);
+          /* Path-based bracket (Eric, Dec 4, 2026): every simulated
+             finish plays out its actual bracket — the seeded field
+             from that finish's standings, reseeded each round (the
+             bracket reseeds, per the methodology copy), top seeds
+             on byes — and championships are counted. Each finish's
+             bracket is replayed BRACKET_REPS times against that
+             finish's field/seeds, so a longshot's title chance
+             resolves instead of sampling to zero, while the
+             headline count stays 3,000 finishes. The bracket draws
+             run on their own RNG stream (seeded off the sim seed),
+             so the regular-season draws — playoff odds, expected
+             wins, win tables — are draw-for-draw what they were
+             before the bracket existed. */
+          const BRACKET_REPS = 32;
+          const brng = mulberry32((seed ^ 0x85EBCA6B) >>> 0);
+          /* Pairwise bracket win probabilities, precomputed once:
+             P(i beats j) under the same scoring model the sims draw
+             scores from (two independent gauss(mean, SIGMA) scores —
+             the win probability is the normal CDF of the mean gap
+             over SIGMA·√2). One uniform draw per bracket game
+             instead of two Gaussian score draws; identical
+             distribution, a fraction of the cost on a phone. */
+          const winP = mArr.map(mi => mArr.map(mj => gaussCdf((mi - mj) / (SIGMA * Math.SQRT2))));
+          const BRACKET_SLOTS = Math.pow(2, Math.ceil(Math.log2(Math.max(FIELD, 2))));
+          let EFF_BYES = BYES;
+          if (!(EFF_BYES >= 0 && EFF_BYES < FIELD && ((FIELD - EFF_BYES) % 2 === 0))) EFF_BYES = BRACKET_SLOTS - FIELD;
+          const seedRank = new Array(NTEAMS).fill(0);
+          function playBracket(fieldSeeds) {
+            if (fieldSeeds.length <= 1) return fieldSeeds[0];
+            let alive = fieldSeeds.slice();
+            let first = true;
+            while (alive.length > 1) {
+              alive.sort((x, y) => seedRank[x] - seedRank[y]);
+              let sitting = [];
+              let playing = alive;
+              if (first && EFF_BYES > 0) { sitting = alive.slice(0, EFF_BYES); playing = alive.slice(EFF_BYES); }
+              else if (playing.length % 2 === 1) { sitting = [playing[0]]; playing = playing.slice(1); }
+              const winners = [];
+              for (let i = 0; i < playing.length / 2; i++) {
+                const a = playing[i], b = playing[playing.length - 1 - i];
+                winners.push(brng() < winP[a][b] ? a : b);
+              }
+              alive = sitting.concat(winners);
+              first = false;
+            }
+            return alive[0];
+          }
           const wins = new Array(NTEAMS), pf = new Array(NTEAMS);
           const order = Array.from({ length: NTEAMS }, (_, i) => i);
           /* Batch 1 (audit Area 2 F2): median-game leagues play for two
@@ -11872,6 +11921,11 @@ ${rdP ? "" : `
             const poSet = new Set(seeds.slice(0, FIELD));
             poSet.forEach(i => { aggPO[i]++; });
             if (BYES > 0) seeds.slice(0, BYES).forEach(i => { aggBye[i]++; });
+            if (FIELD >= 1) {
+              const fieldSeeds = seeds.slice(0, FIELD);
+              for (let si = 0; si < FIELD; si++) seedRank[fieldSeeds[si]] = si;
+              for (let rep = 0; rep < BRACKET_REPS; rep++) aggChamp[playBracket(fieldSeeds)]++;
+            }
             if (collectWins) {
               for (let i = 0; i < NTEAMS; i++) {
                 const w = Math.round(wins[i] - baseW[i]);
@@ -11880,21 +11934,21 @@ ${rdP ? "" : `
             }
           }
           const poArr = aggPO.map(c => c / sims);
-          /* Title odds by conditional decomposition — never by counting
-             bracket wins (a longshot's true title chance is far below what
-             3,000 sims can resolve by counting, so counting reports a
-             sampling zero). P(title) = P(playoffs) × P(win the bracket |
-             in), with the bracket term priced from team strength: the
-             single-game win probability against the likely playoff field
-             (rivals weighted by their own playoff odds, same scoring model
-             as the sims), raised over the wins the bracket requires (in
-             the standard six-team field, the 2 a bye team needs or the 3
-             everyone else needs; other field sizes are a plain ladder).
-             The bye share comes from the sims' top-2
-             finishes — a common event, so that estimate is stable. The
-             product can never exceed the playoff number and is positive
-             whenever the playoff number is. */
-          function bracketWin(i) {
+          /* Title odds counted from simulated bracket paths (Eric,
+             Dec 4, 2026): champ = championships counted across every
+             finish's bracket replays, divided by finishes × replays.
+             Exactly one champion is counted per bracket play, so the
+             title odds sum to 1 by construction. The conditional
+             bracket term (P(win the bracket | in)) is the same count
+             divided by the team's playoff appearances × replays, so
+             champ = playoff × bracket holds exactly on the raw
+             counts. The analytic average-field estimate below
+             survives only as the conditional display fallback for a
+             team that is alive but never reached the field in 3,000
+             finishes (its counted conditional is undefined); it
+             never prices a headline title number. */
+          const champArr = aggChamp.map(c => c / (sims * BRACKET_REPS));
+          function bracketAnalytic(i) {
             let wNum = 0, wDen = 0;
             for (let j = 0; j < NTEAMS; j++) {
               if (j === i || poArr[j] <= 0) continue;
@@ -11914,6 +11968,9 @@ ${rdP ? "" : `
             if (BYES <= 0) return Math.pow(w, rounds);
             const byeShare = aggPO[i] > 0 ? aggBye[i] / aggPO[i] : 0;
             return byeShare * Math.pow(w, Math.max(1, rounds - 1)) + (1 - byeShare) * Math.pow(w, rounds);
+          }
+          function bracketCond(i) {
+            return aggPO[i] > 0 ? aggChamp[i] / (aggPO[i] * BRACKET_REPS) : bracketAnalytic(i);
           }
           /* Mathematical elimination: a team is out only when at least
              FIELD rivals ALREADY own more wins than it can reach by winning out
@@ -11956,8 +12013,19 @@ ${rdP ? "" : `
             // eliminated team keeps an exact 0.
             if (!elim[i] && po <= 0) po = 0.005;
             if (WEEKS_LEFT === 0) po = clinched[i] ? 1 : 0;
-            const br = bracketWin(i);
-            out[r] = { expWins: aggW[i] / sims, playoff: po, champ: po * br, bracket: br, elim: elim[i], clinched: clinched[i] };
+            /* Counted title odds. An eliminated team is an exact 0;
+               a team still alive whose title path never landed in
+               the counted brackets keeps a display sliver (renders
+               "<1%", never "0%" — 0% is reserved for elimination),
+               mirroring the playoff sliver above. The sliver adds at
+               most a few hundredths of a point across the league;
+               the counted odds themselves sum to exactly 1. */
+            let ch = champArr[i];
+            if (elim[i]) ch = 0;
+            else if (ch <= 0) ch = 0.0001;
+            let br = bracketCond(i);
+            if (!elim[i] && br <= 0) br = 0.0001;
+            out[r] = { expWins: aggW[i] / sims, playoff: po, champ: ch, bracket: br, elim: elim[i], clinched: clinched[i] };
             if (collectWins) out[r].winTable = aggWD[i].map((cnt, w) => ({ addWins: w, n: cnt, poRate: cnt > 0 ? aggWDPO[i][w] / cnt : null }));
           });
           return out;
@@ -12003,8 +12071,9 @@ ${rdP ? "" : `
             adj[r] = {
               expWins: results[r].expWins + (simAfter[r].expWins - getDeltaBase()[r].expWins),
               playoff: poA,
-              // Same decomposition as the headline odds, priced on the
-              // post-trade sim: title = playoff × bracket-win, so an
+              // Same identity as the headline odds, priced on the
+              // post-trade sim: title = playoff × bracket-win (the
+              // counted conditional), so an
               // "after" pair can never show title above playoffs or a
               // zero title beside a nonzero playoff number.
               champ: poA * simAfter[r].bracket,
@@ -12430,7 +12499,7 @@ ${rdP ? "" : `
             <li><strong>Availability &amp; role.</strong> The projection accounts for expected availability — a player set to miss time projects for fewer games — and leans toward his role where role and production disagree: when a projection and the prior disagree wildly, usage leads points. Players who haven’t appeared in a game yet are discounted heavily: a backup’s projection is mostly the chance he plays.</li>
             <li><strong>Team projection.</strong> Each week, a team fields its optimal lineup under this league’s own starter slots, by rest-of-season PPG. That sum is the team’s projected score — typically a little above its actual scoring pace, because real managers don’t set a perfect lineup every week.</li>
             <li><strong>The simulation.</strong> 3,000 simulated finishes. For a connected league, each remaining week (${__effWk}–14) plays the league's actual remaining schedule — the same opponents in every finish, with each score drawn around the team's projection with a realistic week-to-week spread. Where a league's real schedule isn't available to read, that league's pairings are drawn at random instead, so its odds carry a little more noise. The first of those weeks is priced from this week’s actual weekly projections — the same published weekly projections behind the Lineup tab, bye weeks and all — while every later week uses the rest-of-season projection; if a week’s projections aren’t published yet, that week falls back to the rest-of-season number. That spread is measured from this league’s actual weekly scores, not guessed. Standings seed by wins, then total points; the top ${FIELD} make the playoffs (Weeks 15–17${FIELD === 6 ? ", top two seeds bye" : ""}, bracket reseeds).</li>
-            <li><strong>Title odds.</strong> Title odds are never counted directly from the sims — a longshot's true chance sits far below what 3,000 finishes can resolve by counting, so counting manufactures zeros. Instead they decompose: title odds = playoff odds × the probability of winning the bracket once in. That bracket term is priced from team strength — the single-game win probability against the likely playoff field under the same scoring model, ${FIELD === 6 ? "over the two wins a bye team needs or the three everyone else needs (the bye share itself comes from the sims' top-2 finishes, a common event the sims estimate well)" : "over the wins a plain single-elimination bracket of this size requires"}. The product is coherent by construction: never above the playoff odds, and never zero while the playoff odds aren't. On screen the headline title number is the bracket term itself — the chance of winning it all if the team makes the playoffs — with the overall product shown as the secondary figure; the 99% display ceiling applies to both terms. A team is shown 0% only when it is mathematically eliminated — at least ${FIELD} rivals already own more wins than it can reach by winning out, with every other result and tiebreak breaking its way. Short of elimination, a sub-1% chance displays as &lt;1%. The mirror test runs at the top: a team has clinched when, even if it loses out and loses every points tiebreak, fewer than ${FIELD} rivals can still reach its win total — that team displays 100%. Nothing else displays above 99%: title odds never pass 99% at all, and a team that survives all 3,000 simulated finishes without being mathematically locked in is capped at 99%, because the sim prices games, not injuries or chaos.</li>
+            <li><strong>Title odds.</strong> Every simulated finish plays out its own bracket: the field that finish produced is seeded, the top seeds take their byes, and the bracket runs game by game — reseeded each round, every game drawn under the same scoring model as the regular-season sims — until one champion remains. Each finish's bracket is replayed many times against that finish's field, so a longshot's true chance resolves instead of sampling to zero. Title odds are the counted championships: title odds = playoff odds × the probability of winning the bracket once in, and because exactly one champion comes out of every bracket, the title odds across the league add to 100%. ${FIELD === 6 ? "In this six-team field the top two seeds need two wins; everyone else needs three, and a team that gets in still has to beat whoever is actually standing in its path — including the favorite." : "A team that gets in still has to beat whoever is actually standing in its path — including the favorite."} The count is coherent by construction: never above the playoff odds, and never zero while the playoff odds aren't. On screen the headline title number is the bracket term itself — the chance of winning it all if the team makes the playoffs — with the overall product shown as the secondary figure; the 99% display ceiling applies to both terms. A team is shown 0% only when it is mathematically eliminated — at least ${FIELD} rivals already own more wins than it can reach by winning out, with every other result and tiebreak breaking its way. Short of elimination, a sub-1% chance displays as &lt;1%. The mirror test runs at the top: a team has clinched when, even if it loses out and loses every points tiebreak, fewer than ${FIELD} rivals can still reach its win total — that team displays 100%. Nothing else displays above 99%: title odds never pass 99% at all, and a team that survives all 3,000 simulated finishes without being mathematically locked in is capped at 99%, because the sim prices games, not injuries or chaos.</li>
             <li><strong>Playoff schedule difficulty (Weeks 15–17).</strong> The fantasy bracket isn't set yet, but the NFL half of every playoff matchup already is. Each defense is graded by the fantasy points it has allowed per game to each position (this season's results, in the snapshot's scoring, from Sleeper's actual weekly stats against each player's real opponent that week — the same points-allowed computation behind the strength-of-schedule factors). Every team's projected starters are then matched against the defenses they'll face in Weeks 15, 16 and 17 of the real NFL schedule, and the rating is the mean softness of those starter-weeks (one per starter, Weeks 15–17; rank 1 = softest defense, 32 = stingiest). It grades the schedule, not the bracket: who you draw in the fantasy playoffs still depends on seeding, but the defenses your players run into don't.</li>
             <li><strong>Trade impact.</strong> Title-odds swings on Player Targets and in the calculator come from paired simulations run before and after the deal under identical conditions, so the delta reflects the trade, not simulation noise — though the absolute odds still carry roughly ±2pp of sampling noise at 3,000 runs, so small title-odds moves should be read as ties. Draft picks don’t change 2026 odds — they change future seasons, which is the dynasty engine’s department.</li>
           </ul>`; }
