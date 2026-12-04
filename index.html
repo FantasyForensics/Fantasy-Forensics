@@ -4988,7 +4988,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
       <span><span class="pospill pos-RB">RB</span> position</span>
       <span>▣ lime outline = your picks</span>
       <span>▣ magenta pulse = on the clock</span>
-      <span>Values: Fantasy Forensics algorithm · 12 teams · 4 rounds · snake</span>
+      <span id="legendR">Values: Fantasy Forensics algorithm · 12 teams · 4 rounds · snake</span>
     </div>
   </section>
   </div><!-- /modeRookie -->
@@ -5080,7 +5080,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
       <span><span class="pospill pos-RB">RB</span> position</span>
       <span>▣ lime outline = your picks</span>
       <span>▣ magenta pulse = on the clock</span>
-      <span>Values: Fantasy Forensics redraft (rest-of-season) · 12 teams · 15 rounds</span>
+      <span id="legendS">Values: Fantasy Forensics redraft (rest-of-season) · 12 teams · 15 rounds</span>
     </div>
   </section>
   </div><!-- /modeSnake -->
@@ -7341,6 +7341,20 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
           else if (arg === "#po-sched") ffViewTitle = "Schedule Difficulty";
           else ffViewTitle = FF_LEAGUE_TITLES[(window.__subnavState && window.__subnavState.league) || "power"] || "Power Rankings";
         }
+        /* Anchor-tool headers (copy Batch B, Dec 4, 2026 — audit
+           Area 5 F10): League Results and Counteroffers are
+           anchors inside host pages; landed via their nav anchor,
+           the header names the tapped tool instead of the host
+           ("Power Rankings" / "Trade Calculator"). goSub arms
+           __ffAnchorTitle + __ffAnchorFresh immediately before its
+           activateNav call; every other navigation path arrives
+           without the fresh flag and clears it, so direct host
+           navigation keeps the host title. The five anchors stay
+           deliberate ONE-TOOL-ONE-PAGE exceptions. */
+        if (!window.__ffAnchorFresh) window.__ffAnchorTitle = null;
+        window.__ffAnchorFresh = false;
+        if (window.__ffAnchorTitle && window.__ffAnchorTitle.host === key) ffViewTitle = window.__ffAnchorTitle.title;
+        if (key === "trades") { const ch = document.querySelector("#tab-trades .calc-titlebar h2"); if (ch) ch.textContent = (window.__ffAnchorTitle && window.__ffAnchorTitle.host === "trades") ? window.__ffAnchorTitle.title : "Trade Calculator"; }
         if (ffViewTitle) { const hn = document.getElementById("league-name"); if (hn) hn.textContent = ffViewTitle; }
         /* Command Center drops the persistent page header (Eric,
            Nov 10, 2026): the header stack is hidden on this view only
@@ -22326,6 +22340,17 @@ function availRookies(){ const t = takenSet(); return ROOKIES.filter(r=>!t.has(r
 
 function renderRoom(){
   const seq = roomSeq(), cur = currentIdx();
+  /* Dynamic legend (copy Batch B, Dec 4, 2026): team count, rounds
+     and draft type read off the room's actual sequence — a synced
+     10- or 14-team draft no longer sits under a "12 teams" legend.
+     The static span text stays as the pre-render fallback. */
+  const lgR = $("#legendR");
+  if (lgR) {
+    const nTR = seq.filter(s => s.round === 1).length || 12;
+    const nRR = seq.reduce((m, s) => Math.max(m, s.round || 1), 1);
+    const tyR = (typeof LIVE !== "undefined" && LIVE.bound && LIVE.type) ? LIVE.type : "snake";
+    lgR.textContent = "Values: Fantasy Forensics algorithm · " + nTR + " teams · " + nRR + " rounds · " + tyR;
+  }
   // board
   const colsR = seq.filter(s => s.round === 1).length || 12;
   $("#boardR").style.gridTemplateColumns = "repeat(" + colsR + ", 1fr)";
@@ -22583,6 +22608,14 @@ function slotNoteS(p, myPos){
 }
 function renderSnakeRoom(){
   const seq = sSeq(), cur = sCurrentIdx();
+  /* Dynamic legend (copy Batch B, Dec 4, 2026): same treatment as
+     the rookie room — counts read off the actual sequence. */
+  const lgS = $("#legendS");
+  if (lgS) {
+    const nTS = seq.filter(s => s.round === 1).length || 12;
+    const nRS = seq.reduce((m, s) => Math.max(m, s.round || 1), 1);
+    lgS.textContent = "Values: Fantasy Forensics redraft (rest-of-season) · " + nTS + " teams · " + nRS + " rounds";
+  }
   const colsS = seq.filter(s => s.round === 1).length || 12;
   $("#boardS").style.gridTemplateColumns = "repeat(" + colsS + ", 1fr)";
   $("#boardS").innerHTML = seq.map((s, idx)=>{
@@ -27530,6 +27563,22 @@ window.drDraft = {
         if (!mount) return;
         if (window.GUEST_MODE || window.CURRENT_LEAGUE !== "conn") { mount.innerHTML = ""; return; }
         const fmt = typeof window.playoffFormat === "function" ? window.playoffFormat() : null;
+        /* Spectator ordering (copy Batch B, Dec 4, 2026 — audit
+           Area 5 F7): a spectator's primary next action is picking
+           a team, so Choose-your-team leads and the hand-entered
+           format entry sits below it. Previously the unreadable-
+           format branch returned first and a spectator met the
+           format form before any team gate. Owned-team flow is
+           unchanged: format entry still leads when the format
+           can't be read. */
+        const me = (DATA.teams || []).find(t => t.isUser);
+        if (!me) {
+          /* G2 (Nov 18): no team picked — the Explorer traces YOUR
+             path, so it waits for a team instead of borrowing the
+             first team in the league. */
+          mount.innerHTML = `<div class="pp-box"><h3>Playoff Path Explorer<span class="launch-badge">Free during launch</span></h3><p class="pp-note">The Explorer traces your team's path to the playoffs — pick your team first and it opens here.</p><p><button type="button" class="locked-cta" data-ff-choose-team="1">Choose your team</button></p>${(!fmt || !fmt.valid) ? `<div data-ff-manual-wrap><p class="pp-note">Playoff format couldn't be read for this league — the Explorer is unavailable here rather than guessing at a format.</p><p class="pp-note"><button type="button" class="btn ghost" data-ff-manual-toggle>Enter your league's playoff format</button></p><div data-ff-manual-mount></div></div>` : ""}</div>`;
+          return;
+        }
         if (!fmt || !fmt.valid) {
           /* D (Nov 18): the format can't be read — offer the
              hand-entry here too, so the Explorer can open for a
@@ -27540,14 +27589,6 @@ window.drDraft = {
         const sim = window.SeasonSim;
         if (!sim || !sim.results || !sim.path) { mount.innerHTML = `<div class="pp-box"><h3>Playoff Path Explorer<span class="launch-badge">Free during launch</span></h3><p class="pp-note">Simulating this season… the Explorer opens when the outlook lands.</p></div>`; return; }
         const key = (DATA.league.name || "") + "@" + DATA.league.week;
-        const me = DATA.teams.find(t => t.isUser);
-        if (!me) {
-          /* G2 (Nov 18): no team picked — the Explorer traces YOUR
-             path, so it waits for a team instead of borrowing the
-             first team in the league. */
-          mount.innerHTML = `<div class="pp-box"><h3>Playoff Path Explorer<span class="launch-badge">Free during launch</span></h3><p class="pp-note">The Explorer traces your team's path to the playoffs — pick your team first and it opens here.</p><p><button type="button" class="locked-cta" data-ff-choose-team="1">Choose your team</button></p></div>`;
-          return;
-        }
         if (ff4.ppKey !== key) {
           ff4.ppKey = key; ff4.ppRid = me ? me.rid : (DATA.teams[0] && DATA.teams[0].rid); ff4.ppWin = {}; ff4.ppSwingKey = null; ff4.ppSwing = null;
           const pairs0 = sim.path.pairs || [];
@@ -29616,6 +29657,10 @@ window.__lifeline = (function () {
           else if (arg === "#po-sched") sub = "psched";
           else sub = (window.__subnavState && window.__subnavState.league) || "power";
         }
+        /* Anchor landings highlight the tapped tool, not the host
+           (copy Batch B, Dec 4, 2026). */
+        if (window.__ffAnchorTitle && window.__ffAnchorTitle.host === "power") sub = "results";
+        else if (window.__ffAnchorTitle && window.__ffAnchorTitle.host === "trades") sub = "counter";
         var btn = document.querySelector('[data-pnav-sub="' + sub + '"][data-group="' + main + '"]');
         if (btn) setSubSel(btn);
       }
@@ -29637,6 +29682,8 @@ window.__lifeline = (function () {
           window.activateNav("league", key === "ppath" ? "#pp-explorer" : "#po-sched");
         } else if (key === "counter") {
           window.__counterMode = true;
+          window.__ffAnchorTitle = { host: "trades", title: "Counteroffers" };
+          window.__ffAnchorFresh = true;
           window.activateNav("trades");
           /* The balancer only re-renders on verdict mutations, so
              entering counter mode must render it explicitly — without
@@ -29659,6 +29706,8 @@ window.__lifeline = (function () {
              Batch 1: render first so ESPN / no-completed-week leagues
              land on the explicit empty state, not a silent redirect. */
           if (typeof window.renderWeekThatWas === "function") { try { window.renderWeekThatWas(); } catch (e) {} }
+          window.__ffAnchorTitle = { host: "power", title: "League Results" };
+          window.__ffAnchorFresh = true;
           window.activateNav("power");
           setTimeout(function () { var el = document.getElementById("wtw-wrap"); if (el) el.scrollIntoView({ block: "start" }); }, 250);
         } else {
@@ -29731,6 +29780,7 @@ window.__lifeline = (function () {
       if (typeof origShowSubNav === "function") {
         window.showSubNav = function (tab, sub) {
           var r = origShowSubNav(tab, sub);
+          window.__ffAnchorTitle = null;
           if (tab === "league" && window.__ffLeagueTitles) {
             var t = window.__ffLeagueTitles[sub];
             var hn = document.getElementById("league-name");
