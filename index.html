@@ -13025,6 +13025,13 @@ ${rdP ? "" : `
       renderMovers();
       function refreshAll() {
         recomputeValues();
+        /* Batch 1 (audit Area 1 F3): a format switch reprices the
+           pool, so the Draft Room's anchors/ladder must follow —
+           refreshAll is the one path every format control takes
+           (presets, SF toggle, scoring inputs). applyRoomFormat ->
+           drSyncPool -> drRefreshAnchors re-derives ANCHOR/SCALEF/
+           CLASSF and re-renders the ladder on the new format. */
+        try { if (typeof ROOM_BUILT !== "undefined" && ROOM_BUILT && typeof applyRoomFormat === "function") applyRoomFormat(); } catch (e) {}
         renderScoringChips();
         renderFormatPanel();
         renderPower();
