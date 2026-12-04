@@ -11755,6 +11755,159 @@ ${rdP ? "" : `
           }
         } catch (e) { schedPairs = null; schedKey = null; }
 
+        /* Schedule-aware elimination/clinch bounds (Eric, Dec 4, 2026 —
+           audit decision #4). The sim plays the league's real remaining
+           schedule, so its hard labels now read that same schedule:
+           a team is eliminated only when NO completion of the remaining
+           games can put it in the field — even winning out, with every
+           other result and every points tiebreak breaking its way —
+           and clinched only when no completion can push it out, even
+           losing out and losing every tiebreak. These are the Playoff
+           Lifeline's predicates (strict clinch; generous elimination,
+           so a path that exists only through the points tiebreak is
+           never labelled Eliminated), computed here in half-win units
+           so recorded ties stay exact. Median-game leagues add each
+           team's median wins as free capacity (0..2 units a week):
+           conservative in both directions — it never manufactures an
+           elimination or a clinch the schedule alone wouldn't support.
+           Bounds are computed once per sim build, outside simulate(),
+           and consume no RNG draws: the odds themselves do not move,
+           only the hard labels at the edges. When the real schedule
+           is unavailable (random-pairing mode) BOUNDS stays null and
+           simulate() falls back to the schedule-free bounds, which
+           are conservative under any pairing. A flow-solve budget
+           guards pathological leagues: a team whose test would exceed
+           it falls back to the schedule-free bound for that team. */
+        function ffSchedBounds() {
+          if (!schedPairs || WEEKS_LEFT <= 0) return null;
+          const games = [];
+          schedPairs.forEach(wk => wk.forEach(p => games.push([p[0], p[1]])));
+          if (!games.length) return null;
+          const n = NTEAMS;
+          const baseW0 = DATA.teams.map(t => { const rp = String(t.record || "0").split("-").map(Number); return (rp[0] || 0) + 0.5 * (rp[2] || 0); });
+          const w2 = baseW0.map(w => Math.round(w * 2));
+          const rem = new Array(n).fill(0);
+          games.forEach(g => { rem[g[0]]++; rem[g[1]]++; });
+          const MW2 = (FMT && FMT.avgMatch) ? WEEKS_LEFT * 2 : 0;
+          const MAX_ADD0 = WEEKS_LEFT * (MW2 ? 2 : 1);
+          const INF = 100000;
+          let solves = 0, fallbacks = 0;
+          const SOLVE_BUDGET = 60000;
+          function Dinic(nn) { this.n = nn; this.adj = []; for (let i = 0; i < nn; i++) this.adj.push([]); }
+          Dinic.prototype.addEdge = function (u, v, cap) { const f = { to: v, rev: this.adj[v].length, cap }; const r = { to: u, rev: this.adj[u].length, cap: 0 }; this.adj[u].push(f); this.adj[v].push(r); };
+          Dinic.prototype.maxflow = function (s, t) {
+            const adj = this.adj, level = new Array(this.n), it = new Array(this.n);
+            let flow = 0;
+            const bfs = () => { level.fill(-1); level[s] = 0; const q = [s]; for (let h = 0; h < q.length; h++) { const u = q[h]; for (let i = 0; i < adj[u].length; i++) { const e = adj[u][i]; if (e.cap > 0 && level[e.to] < 0) { level[e.to] = level[u] + 1; q.push(e.to); } } } return level[t] >= 0; };
+            const dfs = (u, f) => { if (u === t) return f; for (; it[u] < adj[u].length; it[u]++) { const e = adj[u][it[u]]; if (e.cap > 0 && level[e.to] === level[u] + 1) { const d = dfs(e.to, Math.min(f, e.cap)); if (d > 0) { e.cap -= d; adj[e.to][e.rev].cap += d; return d; } } } return 0; };
+            while (bfs()) { it.fill(0); let f; while ((f = dfs(s, 1e9)) > 0) flow += f; }
+            return flow;
+          };
+          function feasible(caps2) {
+            solves++;
+            const Z = n + games.length, SS = Z + 1, TT = Z + 2;
+            const din = new Dinic(Z + 3);
+            const D = new Array(Z + 1).fill(0);
+            const add = (u, v, lo, hi) => { if (hi > lo) din.addEdge(u, v, hi - lo); D[u] += lo; D[v] -= lo; };
+            games.forEach((g, gi) => { const gn = n + gi; add(Z, gn, 2, 2); add(gn, g[0], 0, 2); add(gn, g[1], 0, 2); });
+            for (let p = 0; p < n; p++) { const c = caps2[p] || [0, INF]; add(p, Z, c[0], c[1]); if (MW2 > 0) add(Z, p, 0, MW2); }
+            let need = 0;
+            for (let i = 0; i <= Z; i++) { if (D[i] > 0) { din.addEdge(i, TT, D[i]); need += D[i]; } else if (D[i] < 0) din.addEdge(SS, i, -D[i]); }
+            if (need === 0) return true;
+            return din.maxflow(SS, TT) >= need;
+          }
+          function forEachCombo(arr, k, cb) {
+            if (k < 0 || k > arr.length) return false;
+            if (k === 0) return !!cb([]);
+            const cur = []; let stopped = false;
+            (function rec(start) {
+              if (stopped) return;
+              if (cur.length === k) { if (cb(cur.slice())) stopped = true; return; }
+              for (let i = start; i <= arr.length - (k - cur.length); i++) { cur.push(arr[i]); rec(i + 1); cur.pop(); if (stopped) return; }
+            })(0);
+            return stopped;
+          }
+          /* Generous-alive: subject wins out (every H2H game + every
+             median win); exists a completion with at most FIELD-1
+             rivals finishing STRICTLY above its max — win-ties break
+             for the subject, so a tiebreak-only path stays alive. */
+          function aliveGenerous(T) {
+            const maxW2 = w2[T] + 2 * rem[T] + MW2;
+            let fixed = 0; const fixedSet = {};
+            for (let p = 0; p < n; p++) { if (p !== T && w2[p] > maxW2) { fixed++; fixedSet[p] = true; } }
+            if (fixed > FIELD - 1) return false;
+            const pool = [];
+            for (let p = 0; p < n; p++) {
+              if (p === T || fixedSet[p]) continue;
+              if (w2[p] + 2 * rem[p] + MW2 > maxW2) pool.push(p);
+            }
+            pool.sort((x, y) => w2[y] - w2[x]);
+            const budget = (FIELD - 1) - fixed;
+            const tryWith = extra => {
+              const inA = {}; extra.forEach(p => { inA[p] = true; });
+              const caps2 = {};
+              for (let p = 0; p < n; p++) {
+                if (p === T) { caps2[p] = [2 * rem[T] + MW2, 2 * rem[T] + MW2]; continue; }
+                if (fixedSet[p] || inA[p]) { caps2[p] = [0, INF]; continue; }
+                caps2[p] = [0, Math.max(0, maxW2 - w2[p])];
+              }
+              return feasible(caps2);
+            };
+            if (tryWith([])) return true;
+            for (let sz = 1; sz <= budget; sz++) {
+              let found = false;
+              forEachCombo(pool, sz, combo => { if (solves > SOLVE_BUDGET) return true; if (tryWith(combo)) { found = true; return true; } return false; });
+              if (found) return true;
+              if (solves > SOLVE_BUDGET) return null;
+            }
+            return false;
+          }
+          /* Strict clinch: no FIELD rivals can ALL finish at or above
+             the subject's current wins while it loses out — win-ties
+             count against the subject. The Lifeline's clinchedAt. */
+          function clinchedStrict(T) {
+            const W2 = w2[T];
+            const cands = [];
+            for (let p = 0; p < n; p++) { if (p !== T && w2[p] + 2 * rem[p] + MW2 >= W2) cands.push(p); }
+            if (cands.length < FIELD) return true;
+            cands.sort((x, y) => ((w2[y] + 2 * rem[y]) - (w2[x] + 2 * rem[x])) || (w2[y] - w2[x]));
+            const possible = S => {
+              let need = 0; const inS = {};
+              S.forEach(p => { need += Math.max(0, W2 - w2[p]); inS[p] = true; });
+              if (need === 0) return true;
+              let touch = MW2 * S.length;
+              games.forEach(g => { if (inS[g[0]] || inS[g[1]]) touch += 2; });
+              return need <= touch;
+            };
+            let disproved = false;
+            forEachCombo(cands, FIELD, S => {
+              if (solves > SOLVE_BUDGET) return true;
+              if (!possible(S)) return false;
+              const inS = {}; S.forEach(p => { inS[p] = true; });
+              const caps2 = {};
+              for (let p = 0; p < n; p++) {
+                if (p === T) { caps2[p] = [0, 0]; continue; }
+                caps2[p] = inS[p] ? [Math.max(0, W2 - w2[p]), INF] : [0, INF];
+              }
+              if (feasible(caps2)) { disproved = true; return true; }
+              return false;
+            });
+            if (solves > SOLVE_BUDGET && !disproved) return null;
+            return !disproved;
+          }
+          const elim = [], clinched = [];
+          for (let T = 0; T < n; T++) {
+            const ag = aliveGenerous(T);
+            if (ag === null) { fallbacks++; elim[T] = baseW0.filter((ow, j) => j !== T && ow > baseW0[T] + MAX_ADD0).length >= FIELD; }
+            else elim[T] = !ag;
+            const cs = clinchedStrict(T);
+            if (cs === null) { fallbacks++; clinched[T] = baseW0.filter((ow, j) => j !== T && ow + MAX_ADD0 >= baseW0[T]).length < FIELD; }
+            else clinched[T] = cs;
+          }
+          return { elim, clinched, fallbacks, solves };
+        }
+        const BOUNDS = ffSchedBounds();
+
         function simulate(mn, mnWk, sims, seed, sopts) {
           sopts = sopts || {};
           const fixedPairs = sopts.fixed || null;
@@ -11974,30 +12127,26 @@ ${rdP ? "" : `
           function bracketCond(i) {
             return aggPO[i] > 0 ? aggChamp[i] / (aggPO[i] * BRACKET_REPS) : bracketAnalytic(i);
           }
-          /* Mathematical elimination: a team is out only when at least
-             FIELD rivals ALREADY own more wins than it can reach by winning out
-             — every other result breaking its way and every tiebreak in its
-             favor. Anything short of that, the path exists. */
-          const elim = baseW.map((w, i) => {
+          /* Mathematical elimination / clinch — schedule-aware when
+             the real remaining schedule is in hand (BOUNDS, computed
+             once per build above): eliminated only when no completion
+             of the remaining games can put the team in the field even
+             winning out with every tiebreak in its favor; clinched
+             only when no completion can push it out even losing out
+             with every tiebreak lost. Without the real schedule the
+             schedule-free bounds below apply — conservative under any
+             pairing: elimination needs FIELD rivals already owning
+             more wins than the team can reach by winning out, and a
+             clinch needs fewer than FIELD rivals able to reach its
+             win total at all (a tie on wins counts as passing, the
+             tiebreak assumed lost). Only a clinched team may display
+             "100%"; a perfect 3,000-for-3,000 sim run alone earns
+             only the display layer's 99% cap. */
+          const elim = BOUNDS ? BOUNDS.elim.slice() : baseW.map((w, i) => {
             const maxW = w + MAX_ADD;
             return baseW.filter((ow, j) => j !== i && ow > maxW).length >= FIELD;
           });
-          /* Mathematical clinch — the mirror image of elimination.
-             Team i has locked up a berth when, even if it loses out
-             (finishing on exactly w wins) AND loses every points-for
-             tiebreak, fewer than FIELD rivals can still finish ahead of it.
-             A rival can pass a losing-out team i whenever its own best
-             possible finish reaches w wins — a tie on wins counts as
-             passing, because the tiebreak is assumed lost. The test is
-             deliberately schedule-free — a conservative bound that
-             holds under any pairing, so it stays valid whether the sim
-             below is playing the league's real remaining schedule or
-             random pairings: if fewer than FIELD rivals can reach w wins
-             at all, no combination of remaining results can push team
-             i out of the playoff field. Only a team passing this test may
-             display "100%"; a perfect 3,000-for-3,000 sim run
-             alone earns only the display layer's 99% cap. */
-          const clinched = baseW.map((w, i) =>
+          const clinched = BOUNDS ? BOUNDS.clinched.slice() : baseW.map((w, i) =>
             baseW.filter((ow, j) => j !== i && ow + MAX_ADD >= w).length < FIELD);
           /* Batch 1 (audit Area 2 F4): once the regular season is over
              the field is set — in is in (100%), out is eliminated (0%).
@@ -12501,7 +12650,7 @@ ${rdP ? "" : `
             <li><strong>Availability &amp; role.</strong> The projection accounts for expected availability — a player set to miss time projects for fewer games — and leans toward his role where role and production disagree: when a projection and the prior disagree wildly, usage leads points. Players who haven’t appeared in a game yet are discounted heavily: a backup’s projection is mostly the chance he plays.</li>
             <li><strong>Team projection.</strong> Each week, a team fields its optimal lineup under this league’s own starter slots, by rest-of-season PPG. That sum is the team’s projected score — typically a little above its actual scoring pace, because real managers don’t set a perfect lineup every week.</li>
             <li><strong>The simulation.</strong> 3,000 simulated finishes. For a connected league, each remaining week (${__effWk}–14) plays the league's actual remaining schedule — the same opponents in every finish, with each score drawn around the team's projection with a realistic week-to-week spread. Where a league's real schedule isn't available to read, that league's pairings are drawn at random instead, so its odds carry a little more noise. The first of those weeks is priced from this week’s actual weekly projections — the same published weekly projections behind the Lineup tab, bye weeks and all — while every later week uses the rest-of-season projection; if a week’s projections aren’t published yet, that week falls back to the rest-of-season number. That spread is measured from this league’s actual weekly scores, not guessed. Standings seed by wins, then total points; the top ${FIELD} make the playoffs (Weeks 15–17${FIELD === 6 ? ", top two seeds bye" : ""}, bracket reseeds).</li>
-            <li><strong>Title odds.</strong> Every simulated finish plays out its own bracket: the field that finish produced is seeded, the top seeds take their byes, and the bracket runs game by game — reseeded each round, every game drawn under the same scoring model as the regular-season sims — until one champion remains. Each finish's bracket is replayed many times against that finish's field, so a longshot's true chance resolves instead of sampling to zero. Title odds are the counted championships: title odds = playoff odds × the probability of winning the bracket once in, and because exactly one champion comes out of every bracket, the title odds across the league add to 100%. ${FIELD === 6 ? "In this six-team field the top two seeds need two wins; everyone else needs three, and a team that gets in still has to beat whoever is actually standing in its path — including the favorite." : "A team that gets in still has to beat whoever is actually standing in its path — including the favorite."} The count is coherent by construction: never above the playoff odds, and never zero while the playoff odds aren't. On screen the headline title number is the bracket term itself — the chance of winning it all if the team makes the playoffs — with the overall product shown as the secondary figure; the 99% display ceiling applies to both terms. A team is shown 0% only when it is mathematically eliminated — at least ${FIELD} rivals already own more wins than it can reach by winning out, with every other result and tiebreak breaking its way. Short of elimination, a sub-1% chance displays as &lt;1%. The mirror test runs at the top: a team has clinched when, even if it loses out and loses every points tiebreak, fewer than ${FIELD} rivals can still reach its win total — that team displays 100%. Nothing else displays above 99%: title odds never pass 99% at all, and a team that survives all 3,000 simulated finishes without being mathematically locked in is capped at 99%, because the sim prices games, not injuries or chaos.</li>
+            <li><strong>Title odds.</strong> Every simulated finish plays out its own bracket: the field that finish produced is seeded, the top seeds take their byes, and the bracket runs game by game — reseeded each round, every game drawn under the same scoring model as the regular-season sims — until one champion remains. Each finish's bracket is replayed many times against that finish's field, so a longshot's true chance resolves instead of sampling to zero. Title odds are the counted championships: title odds = playoff odds × the probability of winning the bracket once in, and because exactly one champion comes out of every bracket, the title odds across the league add to 100%. ${FIELD === 6 ? "In this six-team field the top two seeds need two wins; everyone else needs three, and a team that gets in still has to beat whoever is actually standing in its path — including the favorite." : "A team that gets in still has to beat whoever is actually standing in its path — including the favorite."} The count is coherent by construction: never above the playoff odds, and never zero while the playoff odds aren't. On screen the headline title number is the bracket term itself — the chance of winning it all if the team makes the playoffs — with the overall product shown as the secondary figure; the 99% display ceiling applies to both terms. A team is shown 0% only when it is mathematically eliminated — no combination of remaining results can put it in the field, even if it wins out and every other result and points tiebreak breaks its way. Short of elimination, a sub-1% chance displays as &lt;1%. The mirror test runs at the top: a team has clinched when no combination of remaining results can push it out — even if it loses out and loses every points tiebreak — that team displays 100%. Nothing else displays above 99%: title odds never pass 99% at all, and a team that survives all 3,000 simulated finishes without being mathematically locked in is capped at 99%, because the sim prices games, not injuries or chaos.</li>
             <li><strong>Playoff schedule difficulty (Weeks 15–17).</strong> The fantasy bracket isn't set yet, but the NFL half of every playoff matchup already is. Each defense is graded by the fantasy points it has allowed per game to each position (this season's results, in the snapshot's scoring, from Sleeper's actual weekly stats against each player's real opponent that week — the same points-allowed computation behind the strength-of-schedule factors). Every team's projected starters are then matched against the defenses they'll face in Weeks 15, 16 and 17 of the real NFL schedule, and the rating is the mean softness of those starter-weeks (one per starter, Weeks 15–17; rank 1 = softest defense, 32 = stingiest). It grades the schedule, not the bracket: who you draw in the fantasy playoffs still depends on seeding, but the defenses your players run into don't.</li>
             <li><strong>Trade impact.</strong> Title-odds swings on Player Targets and in the calculator come from paired simulations run before and after the deal under identical conditions, so the delta reflects the trade, not simulation noise — though the absolute odds still carry roughly ±2pp of sampling noise at 3,000 runs, so small title-odds moves should be read as ties. Draft picks don’t change 2026 odds — they change future seasons, which is the dynasty engine’s department.</li>
           </ul>`; }
@@ -12600,7 +12749,7 @@ ${rdP ? "" : `
             return changed;
           } catch (e) { return false; }
         }
-        return { results, means, meansWk, baseOpt, finderImpact, calcImpactHtml, impact, renderSeason, renderOddsTable, oddsWithMeans, path: pathAPI, format: FMT, playoffHtml: playoffSection, schedKey, refreshMeansWk, recFp: (function () { try { return (DATA.league && DATA.league.week) + "|" + [...(DATA.teams || [])].sort(ffRidOrder).map(t => t.rid + ":" + t.record).join(";"); } catch (e) { return ""; } })(), ffp: __simFp };
+        return { results, means, meansWk, baseOpt, finderImpact, calcImpactHtml, impact, renderSeason, renderOddsTable, oddsWithMeans, path: pathAPI, format: FMT, playoffHtml: playoffSection, schedKey, boundsMode: BOUNDS ? (BOUNDS.fallbacks ? "schedule+fallback" : "schedule") : "schedule-free", refreshMeansWk, recFp: (function () { try { return (DATA.league && DATA.league.week) + "|" + [...(DATA.teams || [])].sort(ffRidOrder).map(t => t.rid + ":" + t.record).join(";"); } catch (e) { return ""; } })(), ffp: __simFp };
       };
       window.SeasonSim = DATA.teams.length ? window.buildSeasonSim() : null;
       window.SIM_BY_LEAGUE = {};
@@ -27555,6 +27704,25 @@ window.__lifeline = (function () {
     return { edges: edges, nodes: Z + 1 };
   }
 
+  /* Half-win variant of gameEdges: every game distributes exactly
+     2 units (win 2-0, tie 1-1) and caps are in half-win units, so
+     recorded ties stay exact in the generous-alive test below. */
+  function gameEdges2(n, games, caps) {
+    var Z = n + games.length;
+    var edges = [];
+    for (var g = 0; g < games.length; g++) {
+      var gn = n + g, a = games[g][0], b = games[g][1];
+      edges.push([Z, gn, 2, 2]);
+      edges.push([gn, a, 0, 2]);
+      edges.push([gn, b, 0, 2]);
+    }
+    for (var p = 0; p < n; p++) {
+      var c = caps[p] || [0, INF];
+      edges.push([p, Z, c[0], c[1]]);
+    }
+    return { edges: edges, nodes: Z + 1 };
+  }
+
   function combinations(arr, k) {
     var out = [];
     if (k < 0 || k > arr.length) return out;
@@ -27643,6 +27811,52 @@ window.__lifeline = (function () {
       return aliveCore(wins, games, W, T, W - wins[T]);
     }
 
+    /* GENEROUS-alive (Eric, Nov 18 + Dec 4, 2026): exists a
+       completion where T wins out and at most K-1 rivals finish
+       STRICTLY above T's max — win-ties break FOR T, so a path
+       that exists only through the points tiebreak counts as
+       alive. This is the elimination test on every surface: no
+       generous path = true 0% = Eliminated. It is schedule-aware:
+       rivals who still play each other cannot all climb past T,
+       which the old schedule-free count (rivals already above
+       maxW) missed. Computed in half-win units via gameEdges2. */
+    function aliveGenerous(T) {
+      var w2 = wins.map(function (w) { return Math.round(w * 2); });
+      var maxW2 = w2[T] + 2 * rem[T];
+      var fixed = 0, fixedSet = {};
+      var p;
+      for (p = 0; p < n; p++) {
+        if (p !== T && w2[p] > maxW2) { fixed++; fixedSet[p] = true; }
+      }
+      if (fixed > K - 1) return false;
+      var pool = [];
+      for (p = 0; p < n; p++) {
+        if (p === T || fixedSet[p]) continue;
+        if (w2[p] + 2 * rem[p] > maxW2) pool.push(p);
+      }
+      pool.sort(function (x, y) { return w2[y] - w2[x]; });
+      var budget = (K - 1) - fixed;
+      function tryWith(extra) {
+        var inA = {};
+        extra.forEach(function (p2) { inA[p2] = true; });
+        var caps = {};
+        for (var p2 = 0; p2 < n; p2++) {
+          if (p2 === T) { caps[p2] = [2 * rem[T], 2 * rem[T]]; continue; }
+          if (fixedSet[p2] || inA[p2]) { caps[p2] = [0, INF]; continue; }
+          caps[p2] = [0, Math.max(0, maxW2 - w2[p2])];
+        }
+        var built = gameEdges2(n, games, caps);
+        return feasibleCirculation(built.nodes, built.edges);
+      }
+      if (tryWith([])) return true;
+      for (var sz = 1; sz <= budget; sz++) {
+        var found = false;
+        forEachCombination(pool, sz, function (combo) { if (tryWith(combo)) { found = true; return true; } return false; });
+        if (found) return true;
+      }
+      return false;
+    }
+
     /* CLINCHED at W: no subset of K rivals can ALL finish >= W while
        T finishes on exactly W wins (T's losses spread adversarially —
        S members may collect them, through the same exact-win edge). */
@@ -27687,7 +27901,7 @@ window.__lifeline = (function () {
       return !disproved;
     }
 
-    return { aliveAt: aliveAt, clinchedAt: clinchedAt, aliveCore: aliveCore, wins: wins, rem: rem };
+    return { aliveAt: aliveAt, clinchedAt: clinchedAt, aliveCore: aliveCore, aliveGenerous: aliveGenerous, wins: wins, rem: rem };
   }
 
   /* analyze(teams, games, K) -> per-team results aligned with `teams`:
@@ -27700,9 +27914,10 @@ window.__lifeline = (function () {
      damaging way — and still have a path (null when eliminated).
      status: clinched | controls | needs-help | brink | tiebreak |
      eliminated. "tiebreak" is the F4 rule (Eric, Nov 18, 2026): the
-     strict test says no path, but the sim's elimination test says a
-     path exists — so the path runs only through the points tiebreak,
-     and the team is never labelled Eliminated. */
+     strict test says no path, but the generous test (aliveGenerous,
+     schedule-aware since Dec 4, 2026 — the sim's elimination test)
+     says a path exists — so the path runs only through the points
+     tiebreak, and the team is never labelled Eliminated. */
   function analyze(teams, games, K) {
     var n = teams.length;
     var wins = teams.map(function (t) { return t.w; });
@@ -27757,15 +27972,15 @@ window.__lifeline = (function () {
       var lossesLeft = lossesLeftFor(T, minAliveA);
       var status;
       if (minAliveA == null) {
-        /* F4 (Eric, Nov 18, 2026): "Eliminated" only at true 0% — the
-           sim's own test (at least K rivals already own more wins
-           than this team can reach by winning out, every tiebreak in
-           its favor). Short of that, a path exists only through the
-           points tiebreak: never "Eliminated". One loss ends that
-           path, so lossesLeft is 0. */
-        var aboveMax = 0;
-        for (var q = 0; q < n; q++) if (q !== T && wins[q] > maxW) aboveMax++;
-        status = aboveMax >= K ? "eliminated" : "tiebreak";
+        /* F4 (Eric, Nov 18, 2026; schedule-aware Dec 4, 2026):
+           "Eliminated" only at true 0% — no completion of the
+           remaining schedule puts this team in, even winning out
+           with every points tiebreak in its favor (aliveGenerous,
+           the same test the sim's elimination flag uses). Short of
+           that, a path exists only through the points tiebreak:
+           never "Eliminated". One loss ends that path, so
+           lossesLeft is 0. */
+        status = pred.aliveGenerous(T) ? "tiebreak" : "eliminated";
         if (status === "tiebreak") lossesLeft = 0;
       }
       else if (clinchA === 0) status = "clinched";
