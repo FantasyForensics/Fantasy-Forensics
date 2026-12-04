@@ -6450,11 +6450,12 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
         DATA.teams.sort((a, b) => b.power - a.power || b.rosOpt - a.rosOpt || b.starterVal - a.starterVal || b.pf - a.pf);
         DATA.teams.forEach((t, i) => { t.powerRank = i + 1; });
         /* Phase 3 piece 3 (S1): preserve the blended rank before the
-           flip below. slpArch — and the Phase-4 Targets/Finder gates
-           that still key on it — keep reading the blended-thirds tag
-           until Phase 4 retires them; only the DISPLAY meaning of
-           powerRank flips. The re-based franchise tag lives on
-           t.frTag (slpFrTag), never on t.arch. */
+           flip below; only the DISPLAY meaning of powerRank flips.
+           Archetype thirds key on Franchise rank (Eric re-lock,
+           Dec 4, 2026 — slpArch/slpFrTag share that basis); the
+           preserved blended rank remains slpArch's fallback only
+           where no Franchise rank exists (redraft internal tag,
+           pre-compute moments). */
         DATA.teams.forEach(t => { t.blendedRank = t.powerRank; });
         /* Two-rankings engine (Phase 1, dual-run): compute the new fields
            alongside the old power above; nothing displays them yet. */
@@ -7051,9 +7052,10 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
          Every renderer that prints a team's tag (League chips, the
          spotlight strip, Player Targets banner/cards, share cards)
          reads from here, so a label or icon can never drift between
-         surfaces. t.arch stores the KEY; the classifier (slpArch, in
-         the Sleeper script) assigns it. Dynasty only — redraft
-         renders no archetype UI anywhere. */
+         surfaces. t.arch stores the KEY; the classifier (slpArch /
+         slpFrTag, in the Sleeper script) assigns it on Franchise
+         Value thirds (Eric re-lock, Dec 4, 2026). Dynasty only —
+         redraft renders no archetype UI anywhere. */
       const ARCHETYPES = {
         "win-now": { label: "Win-Now", icon: "⏳", cls: "win" },
         "dynasty": { label: "Dynasty", icon: "👑", cls: "dyn" },
@@ -16159,14 +16161,18 @@ window.NMU_TEAMS = {"TB|RB":{"wk":12,"starter":"11584","snaps":{"11584":0.718,"9
         return items.slice(0, 8);
       }
 
-      /* Archetypes (Eric, Oct 20, 2026) — dynasty only; redraft
-         renders no archetype UI. Assigned after recomputeValues() has
-         run, so powerRank and player values/ages are final. The
-         classifier: blended-power thirds first (top / middle / bottom
-         third by t.blendedRank — the pre-flip rank recomputeValues
-         preserves, so this tag keeps its old meaning after the S1
-         flip; the re-based franchise tag is slpFrTag / t.frTag), and
-         the top third splits on CORE AGE.
+      /* Archetypes (Eric, Oct 20, 2026; basis re-locked Dec 4, 2026)
+         — dynasty only; redraft renders no archetype UI. Assigned
+         after recomputeValues() has run, so ranks and player
+         values/ages are final. The classifier: FRANCHISE VALUE thirds
+         first (top / middle / bottom third by t.frRank — players +
+         picks; Eric's Dec 4 ruling: a pick-rich team with top
+         Franchise Value legitimately displays Dynasty, superseding
+         the Oct 20 "top-third power" wording), and the top third
+         splits on CORE AGE. slpArch and slpFrTag share this one
+         basis (slpArchTag); slpArch falls back to the preserved
+         blended rank only where no Franchise rank exists (redraft's
+         internal tag, UI suppressed, and pre-compute moments).
          Core = the team's optimal starters (the rosOptimalLineup set).
          coreAgeDelta = (value-weighted average age of the core) minus
          (the value-weighted positional peak-age expectation for those
@@ -16191,44 +16197,43 @@ window.NMU_TEAMS = {"TB|RB":{"wk":12,"starter":"11584","snaps":{"11584":0.718,"9
           return { coreAge: ageW / wsum, corePeak: peakW / wsum, delta: (ageW - peakW) / wsum };
         } catch (e) { return null; }
       }
-      function slpArch(t, all) {
-        const n = all.length;
+      /* One archetype classifier, one basis (Eric re-lock,
+         Dec 4, 2026): thirds of the given rank, top third split on
+         the core-age delta (young core → dynasty, older core →
+         win-now). slpArch and slpFrTag both route through here so
+         the stored tag, the display chip, and Dynasty selectivity
+         can never disagree on basis again. */
+      function slpArchTag(rank, n, ca) {
         const third = Math.max(1, Math.ceil(n / 3));
-        const ca = slpCoreAge(t);
-        t.coreAge = ca ? Math.round(ca.coreAge * 10) / 10 : null;
-        t.corePeak = ca ? Math.round(ca.corePeak * 10) / 10 : null;
-        t.coreAgeDelta = ca ? Math.round(ca.delta * 100) / 100 : null;
-        /* Phase 3 piece 3 (S3): keys on the preserved blended rank,
-           NOT on t.powerRank — powerRank now means Current Power, and
-           this classifier's contract (until Phase 4 retires it) is
-           the old blended-thirds tag. The re-based franchise tag
-           (Franchise-rank thirds + core age) is slpFrTag / t.frTag. */
-        const rk = (t.blendedRank != null) ? t.blendedRank : t.powerRank;
-        if (rk > n - third) return "rebuilder";
-        if (rk > third) return "crossroads";
+        if (rank > n - third) return "rebuilder";
+        if (rank > third) return "crossroads";
         return ca && ca.delta < 0 ? "dynasty" : "win-now";
       }
-      /* Franchise tag (Phase 1 re-base): slpArch's exact shape, but
-         thirds of FRANCHISE rank instead of blended-power rank; the
-         top third still splits on the core-age delta (young core →
-         dynasty, older core → win-now). Dynasty only — redraft has no
-         Franchise fields, so it returns null there (and when the
-         Franchise rank hasn't been computed yet). slpArch is NOT
-         retired here: it keeps computing the old blended-thirds tag
-         off the preserved t.blendedRank (Phase 3 piece 3) for the
-         Phase-4 Targets/Finder gates that still key on it; display
-         surfaces read the re-based tag from t.frTag instead. */
-      function slpFrTag(t, all) {
-        if ((typeof VALMODE !== "undefined" && VALMODE === "redraft") || t.frRank == null) return null;
-        const n = all.length;
-        const third = Math.max(1, Math.ceil(n / 3));
+      function slpStampCore(t) {
         const ca = slpCoreAge(t);
         t.coreAge = ca ? Math.round(ca.coreAge * 10) / 10 : null;
         t.corePeak = ca ? Math.round(ca.corePeak * 10) / 10 : null;
         t.coreAgeDelta = ca ? Math.round(ca.delta * 100) / 100 : null;
-        if (t.frRank > n - third) return "rebuilder";
-        if (t.frRank > third) return "crossroads";
-        return ca && ca.delta < 0 ? "dynasty" : "win-now";
+        return ca;
+      }
+      function slpArch(t, all) {
+        const ca = slpStampCore(t);
+        /* Franchise-Value thirds (Dec 4 re-lock). The preserved
+           blended rank is only the fallback where no Franchise rank
+           exists — redraft (internal tag only; no archetype UI) and
+           the moments before ffComputeTwoRankings lands. */
+        const rk = (t.frRank != null) ? t.frRank : ((t.blendedRank != null) ? t.blendedRank : t.powerRank);
+        return slpArchTag(rk, all.length, ca);
+      }
+      /* Franchise tag: the same FV-thirds classifier, returning null
+         where Franchise fields don't exist (redraft, or before the
+         Franchise rank is computed) so display surfaces suppress
+         the chip instead of falling back. In dynasty with a
+         Franchise rank, slpFrTag === slpArch by construction. */
+      function slpFrTag(t, all) {
+        if ((typeof VALMODE !== "undefined" && VALMODE === "redraft") || t.frRank == null) return null;
+        const ca = slpStampCore(t);
+        return slpArchTag(t.frRank, all.length, ca);
       }
       /* Phase 3 piece 1 (S4): the Power-card explanation no longer
          cites the old blended "power rank" — it reads the ranking on
