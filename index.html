@@ -6018,9 +6018,10 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
          the league's own partial meta (an ESPN team count pre-fills
          the field; a 0 start week stays blank, 0 means unknown).
          Bracket/seeding store the site's own playoffRoundType /
-         playoffSeedType slots — today only the Explorer's validity
-         check reads them, the sim's bracket is single-elimination
-         seeded by record either way. */
+         playoffSeedType slots; the sim reads them (points-seeding,
+         the double-elimination disclosure) and bracketMode for
+         the bracket path — fixed slots vs re-seeded each round —
+         which ESPN never reports. */
       function ffManualFormatHtml() {
         var man = null;
         try { man = ffManualFormat(); } catch (e) {}
@@ -6030,6 +6031,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
         var startVal = (man && man.start != null) ? man.start : ((Number(lg.playoffStart) >= 12 && Number(lg.playoffStart) <= 17) ? Number(lg.playoffStart) : "");
         var roundVal = (man && man.roundType != null) ? man.roundType : 0;
         var seedVal = (man && man.seedType != null) ? man.seedType : 0;
+        var bracketVal = (man && man.bracketMode != null) ? man.bracketMode : 1;
         var avgVal = (man && man.avgMatch != null) ? man.avgMatch : 0;
         var maxField = Math.max(2, Math.min(16, n || 16));
         return `<div class="ff-mfmt" data-ff-manual-form>
@@ -6038,6 +6040,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
           <label>Playoffs start — week<input type="number" inputmode="numeric" min="12" max="17" step="1" value="${startVal}" data-ff-mf-start></label>
           <label>Bracket<select data-ff-mf-round><option value="0"${roundVal === 0 ? " selected" : ""}>Single elimination</option><option value="1"${roundVal === 1 ? " selected" : ""}>Double elimination</option></select></label>
           <label>Seeding<select data-ff-mf-seed><option value="0"${seedVal === 0 ? " selected" : ""}>By record</option><option value="1"${seedVal === 1 ? " selected" : ""}>By points</option></select></label>
+          <label>Bracket path<select data-ff-mf-bracket><option value="1"${bracketVal === 1 ? " selected" : ""}>Re-seeded each round</option><option value="0"${bracketVal === 0 ? " selected" : ""}>Fixed bracket</option></select></label>
           <label>Median game — does each playoff team also play the league average?<select data-ff-mf-avg><option value="0"${avgVal === 0 ? " selected" : ""}>No</option><option value="1"${avgVal === 1 ? " selected" : ""}>Yes</option></select></label>
           <p class="ff-mfmt-err" data-ff-mf-err hidden></p>
           <div class="ff-mfmt-actions"><button type="button" class="btn solid" data-ff-manual-save>Save playoff format</button>${man ? `<button type="button" class="btn ghost" data-ff-manual-clear>Remove what I entered</button>` : ""}</div>
@@ -6067,6 +6070,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
             start: Math.round(start),
             roundType: Number((form.querySelector("[data-ff-mf-round]") || {}).value) === 1 ? 1 : 0,
             seedType: Number((form.querySelector("[data-ff-mf-seed]") || {}).value) === 1 ? 1 : 0,
+            bracketMode: Number((form.querySelector("[data-ff-mf-bracket]") || {}).value) === 0 ? 0 : 1,
             avgMatch: Number((form.querySelector("[data-ff-mf-avg]") || {}).value) === 1 ? 1 : 0,
           };
           if (!ffSaveManualFormat(fmt)) return fail("Couldn't save this format for this league — try reconnecting it first.");
@@ -6147,6 +6151,18 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
           pointsSeeding: st == null && !!(man && num(man.seedType) === 1),
           doubleElim: rt == null && !!(man && num(man.roundType) === 1),
           twoWeekRounds: rt === 1 || rt === 2 || lg.twoWeekRounds === true,
+          /* Bracket path (Eric, Dec 4, 2026): Sleeper's seed_type
+             IS the bracket mode — 0 keeps teams on their initial
+             side of the bracket (fixed), 1 re-seeds every round
+             (Sleeper's own app strings). ESPN never reports it, so
+             the hand-entered format carries it as bracketMode
+             under the same numbering. Unknown — guest, no format
+             entered, an older saved format — prices as re-seeded,
+             the sim's long-standing behavior, never silently
+             fixed; bracketKnown says whether the mode was
+             actually read, for surfaces that name the format. */
+          fixedBracket: st != null ? st === 0 : !!(man && num(man.bracketMode) === 0),
+          bracketKnown: st != null || !!(man && num(man.bracketMode) != null),
         };
         f.valid = !!(teams && teams >= 2 && f.start != null && f.roundType != null && f.seedType != null && f.avgMatch != null);
         return f;
@@ -11641,6 +11657,14 @@ ${rdP ? "" : `
            the same way but seed the qualifiers by points for. */
         const DCOUNT = HAS_DIVS ? new Set(DIVS).size : 0;
         const POINTS_SEEDING = !!(FMT && FMT.pointsSeeding);
+        /* Bracket path (Eric, Dec 4, 2026): the bracket plays the
+           league's own format — a fixed bracket seats the field
+           in standard bracket slots and winners advance along
+           their side; a re-seeded bracket re-pairs best-vs-worst
+           every round. Unknown formats price re-seeded (see
+           playoffFormat). Only the bracket play-out reads this:
+           qualification, bounds, and playoff odds never move. */
+        const FIXED_BRACKET = !!(FMT && FMT.fixedBracket);
         function ffDivsHit(setObj) { const s = new Set(); for (const p in setObj) s.add(DIVS[p]); return s.size; }
         /* Schedule-free elimination/clinch bounds, division-aware —
            the fallback when the real remaining schedule is
@@ -12149,9 +12173,10 @@ ${rdP ? "" : `
           const aggW = new Array(NTEAMS).fill(0), aggPO = new Array(NTEAMS).fill(0), aggBye = new Array(NTEAMS).fill(0), aggChamp = new Array(NTEAMS).fill(0);
           /* Path-based bracket (Eric, Dec 4, 2026): every simulated
              finish plays out its actual bracket — the seeded field
-             from that finish's standings, reseeded each round (the
-             bracket reseeds, per the methodology copy), top seeds
-             on byes — and championships are counted. Each finish's
+             from that finish's standings, played under the
+             league's own bracket format (fixed slots or re-seeded
+             each round; FIXED_BRACKET above), top seeds on byes —
+             and championships are counted. Each finish's
              bracket is replayed BRACKET_REPS times against that
              finish's field/seeds, so a longshot's title chance
              resolves instead of sampling to zero, while the
@@ -12185,11 +12210,48 @@ ${rdP ? "" : `
           const wkB = (sopts.wkBracket && sopts.wkBracket.idx >= 0 && isFinite(sopts.wkBracket.mean)) ? sopts.wkBracket : null;
           const winPWk = wkB ? winP.map((row, i) => row.map((v, j) => (i === wkB.idx || j === wkB.idx)
             ? gaussCdf(((i === wkB.idx ? wkB.mean : mArr[i]) - (j === wkB.idx ? wkB.mean : mArr[j])) / (SIGMA * Math.SQRT2)) : v)) : null;
+          /* Standard seeded bracket slots for a fixed bracket:
+             round-1 pairs are consecutive entries (1v8, 4v5, 2v7,
+             3v6 in an 8-slot bracket) and winners of adjacent
+             pairs meet — the layout Sleeper's fixed brackets use
+             (verified against Sleeper's own bracket data, Dec 4,
+             2026: the 1-seed draws the 4v5 winner, the 2-seed
+             the 3v6 winner). Seeds above the field are empty
+             slots — byes for the top seeds. */
+          const BRACKET_ORDER = (() => {
+            let order = [1, 2];
+            while (order.length < BRACKET_SLOTS) {
+              const n = order.length * 2, next = [];
+              order.forEach(s => { next.push(s, n + 1 - s); });
+              order = next;
+            }
+            return order;
+          })();
           function playBracket(fieldSeeds) {
             if (fieldSeeds.length <= 1) return fieldSeeds[0];
+            let wkUsed = false;
+            if (FIXED_BRACKET) {
+              let round = BRACKET_ORDER.map(s => (s <= FIELD ? fieldSeeds[s - 1] : -1));
+              while (round.length > 1) {
+                const next = [];
+                for (let i = 0; i < round.length; i += 2) {
+                  let a = round[i], b = round[i + 1];
+                  if (a < 0) { next.push(b); continue; }
+                  if (b < 0) { next.push(a); continue; }
+                  /* Better seed first, as the re-seeded path pairs
+                     them — the two modes then share bracket draws
+                     wherever their pairings coincide. */
+                  if (seedRank[a] > seedRank[b]) { const t = a; a = b; b = t; }
+                  let wp = winP[a][b];
+                  if (wkB && !wkUsed && (a === wkB.idx || b === wkB.idx)) { wp = winPWk[a][b]; wkUsed = true; }
+                  next.push(brng() < wp ? a : b);
+                }
+                round = next;
+              }
+              return round[0];
+            }
             let alive = fieldSeeds.slice();
             let first = true;
-            let wkUsed = false;
             while (alive.length > 1) {
               alive.sort((x, y) => seedRank[x] - seedRank[y]);
               let sitting = [];
@@ -12943,8 +13005,8 @@ ${rdP ? "" : `
             <li><strong>Strength of schedule.</strong> Each NFL defense's fantasy points allowed per game to each position was computed from Weeks 1–${__effWk - 1} in this league's scoring: the spread between the softest and toughest defenses is wide at every position. Short samples are noisy, so schedule is shown as context, never baked into a number: a player's ROS projection is his own projection, unadjusted for his remaining opponents, and the note on his Lineup tab line describes this week's opponent ("soft matchup: +8% vs MIA"). Schedule lives only in this engine; it never touches a dynasty value.</li>
             <li><strong>Availability &amp; role.</strong> The projection accounts for expected availability — a player set to miss time projects for fewer games — and leans toward his role where role and production disagree: when a projection and the prior disagree wildly, usage leads points. Players who haven’t appeared in a game yet are discounted heavily: a backup’s projection is mostly the chance he plays.</li>
             <li><strong>Team projection.</strong> Each week, a team fields its optimal lineup under this league’s own starter slots, by rest-of-season PPG. That sum is the team’s projected score — typically a little above its actual scoring pace, because real managers don’t set a perfect lineup every week.</li>
-            <li><strong>The simulation.</strong> 3,000 simulated finishes. For a connected league, each remaining week (${__effWk}–14) plays the league's actual remaining schedule — the same opponents in every finish, with each score drawn around the team's projection with a realistic week-to-week spread. Where a league's real schedule isn't available to read, that league's pairings are drawn at random instead, so its odds carry a little more noise. The first of those weeks is priced from this week’s actual weekly projections — the same published weekly projections behind the Lineup tab, bye weeks and all — while every later week uses the rest-of-season projection; if a week’s projections aren’t published yet, that week falls back to the rest-of-season number. That spread is measured from this league’s actual weekly scores, not guessed. Standings seed by wins, then total points; the top ${FIELD} make the playoffs (Weeks 15–17${FIELD === 6 ? ", top two seeds bye" : ""}, bracket reseeds).</li>
-            <li><strong>Title odds.</strong> Every simulated finish plays out its own bracket: the field that finish produced is seeded, the top seeds take their byes, and the bracket runs game by game — reseeded each round, every game drawn under the same scoring model as the regular-season sims — until one champion remains. Each finish's bracket is replayed many times against that finish's field, so a longshot's true chance resolves instead of sampling to zero. Title odds are the counted championships: title odds = playoff odds × the probability of winning the bracket once in, and because exactly one champion comes out of every bracket, the title odds across the league add to 100%. ${FIELD === 6 ? "In this six-team field the top two seeds need two wins; everyone else needs three, and a team that gets in still has to beat whoever is actually standing in its path — including the favorite." : "A team that gets in still has to beat whoever is actually standing in its path — including the favorite."} The count is coherent by construction: never above the playoff odds, and never zero while the playoff odds aren't. On screen the headline title number is the bracket term itself — the chance of winning it all if the team makes the playoffs — with the overall product shown as the secondary figure; the 99% display ceiling applies to both terms. A team is shown 0% only when it is mathematically eliminated — no combination of remaining results can put it in the field, even if it wins out and every other result and points tiebreak breaks its way. Short of elimination, a sub-1% chance displays as &lt;1%. The mirror test runs at the top: a team has clinched when no combination of remaining results can push it out — even if it loses out and loses every points tiebreak — that team displays 100%. Nothing else displays above 99%: title odds never pass 99% at all, and a team that survives all 3,000 simulated finishes without being mathematically locked in is capped at 99%, because the sim prices games, not injuries or chaos.</li>
+            <li><strong>The simulation.</strong> 3,000 simulated finishes. For a connected league, each remaining week (${__effWk}–14) plays the league's actual remaining schedule — the same opponents in every finish, with each score drawn around the team's projection with a realistic week-to-week spread. Where a league's real schedule isn't available to read, that league's pairings are drawn at random instead, so its odds carry a little more noise. The first of those weeks is priced from this week’s actual weekly projections — the same published weekly projections behind the Lineup tab, bye weeks and all — while every later week uses the rest-of-season projection; if a week’s projections aren’t published yet, that week falls back to the rest-of-season number. That spread is measured from this league’s actual weekly scores, not guessed. Standings seed by wins, then total points; the top ${FIELD} make the playoffs (Weeks 15–17${FIELD === 6 ? ", top two seeds bye" : ""}, ${FIXED_BRACKET ? "fixed bracket" : "bracket reseeds"}).</li>
+            <li><strong>Title odds.</strong> Every simulated finish plays out its own bracket: the field that finish produced is seeded, the top seeds take their byes, and the bracket runs game by game — ${FIXED_BRACKET ? "winners advancing along their fixed bracket paths" : "reseeded each round"}, every game drawn under the same scoring model as the regular-season sims — until one champion remains. Each finish's bracket is replayed many times against that finish's field, so a longshot's true chance resolves instead of sampling to zero. Title odds are the counted championships: title odds = playoff odds × the probability of winning the bracket once in, and because exactly one champion comes out of every bracket, the title odds across the league add to 100%. ${FIELD === 6 ? "In this six-team field the top two seeds need two wins; everyone else needs three, and a team that gets in still has to beat whoever is actually standing in its path — including the favorite." : "A team that gets in still has to beat whoever is actually standing in its path — including the favorite."} The count is coherent by construction: never above the playoff odds, and never zero while the playoff odds aren't. On screen the headline title number is the bracket term itself — the chance of winning it all if the team makes the playoffs — with the overall product shown as the secondary figure; the 99% display ceiling applies to both terms. A team is shown 0% only when it is mathematically eliminated — no combination of remaining results can put it in the field, even if it wins out and every other result and points tiebreak breaks its way. Short of elimination, a sub-1% chance displays as &lt;1%. The mirror test runs at the top: a team has clinched when no combination of remaining results can push it out — even if it loses out and loses every points tiebreak — that team displays 100%. Nothing else displays above 99%: title odds never pass 99% at all, and a team that survives all 3,000 simulated finishes without being mathematically locked in is capped at 99%, because the sim prices games, not injuries or chaos.</li>
             <li><strong>Playoff schedule difficulty (Weeks 15–17).</strong> The fantasy bracket isn't set yet, but the NFL half of every playoff matchup already is. Each defense is graded by the fantasy points it has allowed per game to each position (this season's results, in the snapshot's scoring, from Sleeper's actual weekly stats against each player's real opponent that week — the same points-allowed computation behind the strength-of-schedule factors). Every team's projected starters are then matched against the defenses they'll face in Weeks 15, 16 and 17 of the real NFL schedule, and the rating is the mean softness of those starter-weeks (one per starter, Weeks 15–17; rank 1 = softest defense, 32 = stingiest). It grades the schedule, not the bracket: who you draw in the fantasy playoffs still depends on seeding, but the defenses your players run into don't.</li>
             <li><strong>Trade impact.</strong> Title-odds swings on Player Targets and in the calculator come from paired simulations run before and after the deal under identical conditions, so the delta reflects the trade, not simulation noise — though the absolute odds still carry roughly ±2pp of sampling noise at 3,000 runs, so small title-odds moves should be read as ties. Draft picks don’t change 2026 odds — they change future seasons, which is the dynasty engine’s department.</li>
           </ul>`; }
@@ -18967,6 +19029,8 @@ window.NMU_TEAMS = {"TB|RB":{"wk":12,"starter":"11584","snaps":{"11584":0.718,"9
             if (mRound === 0 || mRound === 1) kept.roundType = mRound;
             var mSeed = Number(mf.seedType);
             if (mSeed === 0 || mSeed === 1) kept.seedType = mSeed;
+            var mBracket = Number(mf.bracketMode);
+            if (mBracket === 0 || mBracket === 1) kept.bracketMode = mBracket;
             var mAvg = Number(mf.avgMatch);
             if (mAvg === 0 || mAvg === 1) kept.avgMatch = mAvg;
             if (Object.keys(kept).length) c.manualFormat = kept;
@@ -19841,6 +19905,8 @@ window.NMU_TEAMS = {"TB|RB":{"wk":12,"starter":"11584","snaps":{"11584":0.718,"9
               if (mRound === 0 || mRound === 1) kept.roundType = mRound;
               const mSeed = Number(mf.seedType);
               if (mSeed === 0 || mSeed === 1) kept.seedType = mSeed;
+              const mBracket = Number(mf.bracketMode);
+              if (mBracket === 0 || mBracket === 1) kept.bracketMode = mBracket;
               const mAvg = Number(mf.avgMatch);
               if (mAvg === 0 || mAvg === 1) kept.avgMatch = mAvg;
               if (Object.keys(kept).length) out.manualFormat = kept;
@@ -27537,7 +27603,7 @@ window.drDraft = {
           if (hit) magicHtml = `<div class="pp-magic"><b>${hit.addWins} more win${hit.addWins === 1 ? "" : "s"} puts ${subj} at ~${oddsPct(hit.poRate)}</b></div>`;
           else if (rows.length) { const mx = rows[rows.length - 1]; magicHtml = `<div class="pp-magic"><b>No win total gets ${subj} to 90% — winning out (${mx.addWins} more) tops out at ~${oddsPct(mx.poRate)}</b></div>`; }
         }
-        const fmtBits = [`${fmt.teams} playoff teams`, `starts Week ${fmt.start}`, fmt.byes > 0 ? `top ${fmt.byes} seed${fmt.byes === 1 ? "" : "s"} get a bye` : "no byes", fmt.avgMatch ? "median game on" : "median game off", fmt.divisions ? `${fmt.divisions} divisions` : "no divisions", fmt.pointsSeeding ? "seeded by points" : null, fmt.doubleElim ? "double elimination — odds assume single-elimination" : null, fmt.twoWeekRounds ? "two-week rounds — odds assume one-week rounds" : null].filter(Boolean);
+        const fmtBits = [`${fmt.teams} playoff teams`, `starts Week ${fmt.start}`, fmt.byes > 0 ? `top ${fmt.byes} seed${fmt.byes === 1 ? "" : "s"} get a bye` : "no byes", fmt.avgMatch ? "median game on" : "median game off", fmt.divisions ? `${fmt.divisions} divisions` : "no divisions", fmt.bracketKnown ? (fmt.fixedBracket ? "fixed bracket" : "re-seeded bracket") : null, fmt.pointsSeeding ? "seeded by points" : null, fmt.doubleElim ? "double elimination — odds assume single-elimination" : null, fmt.twoWeekRounds ? "two-week rounds — odds assume one-week rounds" : null].filter(Boolean);
         mount.innerHTML = `<div class="pp-box">
           <h3>Playoff Path Explorer<span class="launch-badge">Free during launch</span></h3>
           <p class="pp-fmt">Format read from this league: ${fmtBits.map(esc).join(" · ")}</p>
