@@ -12174,10 +12174,22 @@ ${rdP ? "" : `
           let EFF_BYES = BYES;
           if (!(EFF_BYES >= 0 && EFF_BYES < FIELD && ((FIELD - EFF_BYES) % 2 === 0))) EFF_BYES = BRACKET_SLOTS - FIELD;
           const seedRank = new Array(NTEAMS).fill(0);
+          /* One-week bracket pricing (Improve Your Odds, Eric
+             Dec 4, 2026): in the playoff phase "this week" is a
+             team's first bracket game, so a one-week lineup
+             change prices that game at the changed lineup's
+             weekly mean and every later game at ROS strength.
+             sopts.wkBracket carries {idx, mean}; absent — every
+             headline and trade-delta sim — the bracket prices
+             exactly as before, draw for draw. */
+          const wkB = (sopts.wkBracket && sopts.wkBracket.idx >= 0 && isFinite(sopts.wkBracket.mean)) ? sopts.wkBracket : null;
+          const winPWk = wkB ? winP.map((row, i) => row.map((v, j) => (i === wkB.idx || j === wkB.idx)
+            ? gaussCdf(((i === wkB.idx ? wkB.mean : mArr[i]) - (j === wkB.idx ? wkB.mean : mArr[j])) / (SIGMA * Math.SQRT2)) : v)) : null;
           function playBracket(fieldSeeds) {
             if (fieldSeeds.length <= 1) return fieldSeeds[0];
             let alive = fieldSeeds.slice();
             let first = true;
+            let wkUsed = false;
             while (alive.length > 1) {
               alive.sort((x, y) => seedRank[x] - seedRank[y]);
               let sitting = [];
@@ -12187,7 +12199,9 @@ ${rdP ? "" : `
               const winners = [];
               for (let i = 0; i < playing.length / 2; i++) {
                 const a = playing[i], b = playing[playing.length - 1 - i];
-                winners.push(brng() < winP[a][b] ? a : b);
+                let wp = winP[a][b];
+                if (wkB && !wkUsed && (a === wkB.idx || b === wkB.idx)) { wp = winPWk[a][b]; wkUsed = true; }
+                winners.push(brng() < wp ? a : b);
               }
               alive = sitting.concat(winners);
               first = false;
@@ -12495,6 +12509,51 @@ ${rdP ? "" : `
               expWins: results[r].expWins + (simAfter[r].expWins - getDeltaBase()[r].expWins),
               playoff: poA,
               champ: poA * simAfter[r].bracket,
+              bracket: simAfter[r].bracket,
+              elim: results[r].elim,
+              clinched: results[r].clinched,
+            };
+          });
+          return adj;
+        }
+
+        /* Anchored odds for a ONE-WEEK lineup change (Improve
+           Your Odds, Eric Dec 4, 2026): the named team's
+           current-week mean becomes wkMean; every later week and
+           the bracket keep ROS strength — the swap is priced on
+           this week alone, never as a rest-of-season lineup
+           cost. In the playoff phase the current week is the
+           team's first bracket game, priced at wkMean through
+           sopts.wkBracket. Same paired anchoring as
+           oddsWithMeans (common random numbers against the
+           delta base), so a zero change returns the headline
+           odds exactly and a swap delta is signal, not sim
+           noise. */
+        function oddsWithWeekMean(rid, wkMean) {
+          const mnW = Object.assign({}, meansWk);
+          mnW[rid] = wkMean;
+          const idx = DATA.teams.findIndex(t => t.rid === rid);
+          const so = (WEEKS_LEFT === 0 && idx >= 0) ? { wkBracket: { idx, mean: wkMean } } : {};
+          const simAfter = simulate(means, mnW, DELTA_SIMS, DELTA_SEED, so);
+          const adj = {};
+          DATA.teams.forEach(t => {
+            const r = t.rid;
+            let poA = Math.min(1, Math.max(0, results[r].playoff + (simAfter[r].playoff - getDeltaBase()[r].playoff)));
+            if (!results[r].elim && poA <= 0) poA = 0.005;
+            /* Champ anchors as a paired delta on the counted
+               title odds (not poA × bracket): the two variants a
+               swap price compares share every draw except the
+               changed week, so their counted-champ difference is
+               the low-noise estimator — and a zero change returns
+               the headline champ exactly. Clamped to the playoff
+               number so title can never print above playoffs. */
+            let chA = results[r].champ + (simAfter[r].champ - getDeltaBase()[r].champ);
+            chA = Math.min(poA, Math.max(0, chA));
+            if (results[r].elim) chA = 0;
+            adj[r] = {
+              expWins: results[r].expWins + (simAfter[r].expWins - getDeltaBase()[r].expWins),
+              playoff: poA,
+              champ: chA,
               bracket: simAfter[r].bracket,
               elim: results[r].elim,
               clinched: results[r].clinched,
@@ -12984,7 +13043,7 @@ ${rdP ? "" : `
             return changed;
           } catch (e) { return false; }
         }
-        return { results, means, meansWk, baseOpt, finderImpact, calcImpactHtml, impact, renderSeason, renderOddsTable, oddsWithMeans, path: pathAPI, format: FMT, playoffHtml: playoffSection, schedKey, boundsMode: BOUNDS ? (BOUNDS.fallbacks ? "schedule+fallback" : "schedule") : "schedule-free", refreshMeansWk, recFp: (function () { try { return (DATA.league && DATA.league.week) + "|" + [...(DATA.teams || [])].sort(ffRidOrder).map(t => t.rid + ":" + t.record).join(";"); } catch (e) { return ""; } })(), ffp: __simFp };
+        return { results, means, meansWk, baseOpt, finderImpact, calcImpactHtml, impact, renderSeason, renderOddsTable, oddsWithMeans, oddsWithWeekMean, path: pathAPI, format: FMT, playoffHtml: playoffSection, schedKey, boundsMode: BOUNDS ? (BOUNDS.fallbacks ? "schedule+fallback" : "schedule") : "schedule-free", refreshMeansWk, recFp: (function () { try { return (DATA.league && DATA.league.week) + "|" + [...(DATA.teams || [])].sort(ffRidOrder).map(t => t.rid + ":" + t.record).join(";"); } catch (e) { return ""; } })(), ffp: __simFp };
       };
       window.SeasonSim = DATA.teams.length ? window.buildSeasonSim() : null;
       window.SIM_BY_LEAGUE = {};
@@ -21028,8 +21087,10 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
       /* ---------- Improve Your Odds (redraft mode, connected league) ----------
          The three moves that most raise the user's title odds, each
          priced by the Season Outlook sim itself: trades and waiver
-         adds through the sim's paired-delta impact(), the lineup fix
-         by re-simming at the set lineup's rest-of-season strength.
+         adds through the sim's paired-delta impact() over the rest
+         of the season, the lineup fix through oddsWithWeekMean()
+         as a one-week change — points gain headlined, one-week
+         playoff/title deltas alongside (Eric, Dec 4, 2026).
          Nothing here invents a number the engines don't already own. */
       /* ---------- Playoff schedule difficulty (Weeks 15–17) ----------
          The card moved out of Season Outlook into the Playoff Odds
@@ -21057,28 +21118,36 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
         const base = sim.results[rid];
         const moves = [];
         try {
-          if (typeof wkOptimal === "function" && typeof sosRos === "function" && sim.oddsWithMeans && me.lineup && me.lineup.length >= 8) {
-            const opt = wkOptimal(me.playerIds);
+          if (typeof wkProj === "function" && sim.oddsWithWeekMean && me.lineup && me.lineup.length >= 8) {
             const cur = me.lineup.map(l => ({ p: PBY[l.id], slot: l.slot })).filter(r => r.p)
               .map(r => ({ p: r.p, slot: r.slot, proj: wkProj(r.p) }));
-            const curIds = new Set(cur.map(r => r.p.id));
-            const optIds = new Set(opt.lineup.map(l => l.p.id));
-            const ins = opt.lineup.filter(l => !curIds.has(l.p.id)).sort((a, b) => b.proj.pts - a.proj.pts);
-            const outs = cur.filter(r => !optIds.has(r.p.id)).sort((a, b) => b.proj.pts - a.proj.pts);
             /* Batch 1 (audit Area 3 F1): canonical slot-diff pairing —
                the private ins[0]/outs[0] pairing invented illegal and
                negative-gain swaps. Only a legal, positive-gain pair
                may headline the move. */
             const canonPairs = (typeof ffSlotDiffPairs === "function") ? ffSlotDiffPairs(me, undefined, { minGain: 0.05 }) : [];
-            const curRos = cur.reduce((s2, r) => s2 + sosRos(r.p), 0);
-            if (canonPairs.length && curRos < sim.means[rid] - 0.3) {
-              const mn = Object.assign({}, sim.means); mn[rid] = curRos;
-              const adj = sim.oddsWithMeans(mn);
-              const d = base.champ - adj[rid].champ;
-              if (d > 0.001) moves.push({
-                kind: "Lineup", dChamp: d,
-                title: `Start ${canonPairs[0].inP.name} over ${canonPairs[0].outP.name}`,
-                sub: `Your set lineup projects ${curRos.toFixed(1)} rest-of-season pts/wk against ${sim.means[rid].toFixed(1)} for the optimal lineup — ${(Number(sim.means[rid].toFixed(1)) - Number(curRos.toFixed(1))).toFixed(1)} pts/wk sitting on your bench${canonPairs.length > 1 ? `, with ${canonPairs.length - 1} more swap${canonPairs.length > 2 ? "s" : ""} waiting in the Lineup tab` : ""}.`,
+            if (canonPairs.length) {
+              /* Honest one-week pricing (Eric, Dec 4, 2026): the
+                 named swap is priced as THIS WEEK's change alone —
+                 set lineup this week vs set-plus-swap this week,
+                 optimal lineup every later week (oddsWithWeekMean,
+                 paired same-stream sims). The headline number is
+                 the projected points gain, which is always
+                 meaningful; the one-week playoff/title deltas ride
+                 alongside at two decimals. The old price charged
+                 the rest-of-season set-lineup cost to a one-week
+                 swap — that number is gone. */
+              const pair = canonPairs[0];
+              const setWk = cur.reduce((s2, r) => s2 + r.proj.pts, 0);
+              const optA = (typeof anAnalyzerOptimal === "function") ? anAnalyzerOptimal(me.playerIds, undefined, new Set(cur.map(r => r.p.id))) : null;
+              const optWk = optA && isFinite(optA.total) ? optA.total : setWk + pair.gain;
+              const adjA = sim.oddsWithWeekMean(rid, setWk);
+              const adjB = sim.oddsWithWeekMean(rid, setWk + pair.gain);
+              moves.push({
+                kind: "Lineup", dChamp: adjB[rid].champ - adjA[rid].champ,
+                gain: pair.gain, dPlayoff: adjB[rid].playoff - adjA[rid].playoff,
+                title: `Start ${pair.inP.name} over ${pair.outP.name}`,
+                sub: `Your set lineup projects ${setWk.toFixed(1)} pts this week against ${optWk.toFixed(1)} for the optimal lineup${canonPairs.length > 1 ? `, with ${canonPairs.length - 1} more swap${canonPairs.length > 2 ? "s" : ""} waiting in the Lineup tab` : ""}. Priced on this week alone — later weeks assume the optimal lineup.`,
               });
             }
           }
@@ -21119,17 +21188,34 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
             });
           }
         } catch (e) { /* ditto */ }
-        moves.sort((a, b) => b.dChamp - a.dChamp);
-        const top = moves.slice(0, 3);
+        /* The lineup move is free — no trade cost, no waiver
+           priority — and priced on one week, so its title delta
+           is honestly small beside rest-of-season trade prices.
+           It always shows when a swap exists, first; trades and
+           waiver adds fill the remaining slots by title delta. */
+        const lineupMove = moves.find(m => m.kind === "Lineup");
+        const restMoves = moves.filter(m => m.kind !== "Lineup").sort((a, b) => b.dChamp - a.dChamp);
+        const top = (lineupMove ? [lineupMove] : []).concat(restMoves).slice(0, 3);
+        /* One-week odds deltas at honest precision (Eric,
+           Dec 4, 2026): two decimals under 1%, "<0.01%" floor —
+           never a rounded-up number, never a bare 0.0%. */
+        const fmtWkDelta = x => {
+          const pp = x * 100;
+          if (Math.abs(pp) < 0.01) return "<0.01%";
+          const sign = pp > 0 ? "+" : "−";
+          return sign + (Math.abs(pp) < 1 ? Math.abs(pp).toFixed(2) : Math.abs(pp).toFixed(1)) + "%";
+        };
         el.innerHTML = `<h2 class="block-title">Improve Your Odds</h2>
           <div class="odds-card">
             <p class="odds-intro">For <strong>${esc(me.name)}</strong> — ${base.elim
               ? `playoff odds <strong>${playoffLabel(base)}</strong>, title odds <strong>${oddsPct(base.champ)}</strong> overall.`
-              : `playoff odds <strong>${playoffLabel(base)}</strong> — and if you get in, <strong>${titlePct(base)}</strong> to win the title (<strong>${oddsPct(base.champ)}</strong> overall).`} These are the moves that raise the title number, each priced by the same 3,000-sim engine as Season Outlook. In a redraft league this season is the whole game, so every move here is a win-now move.</p>
+              : `playoff odds <strong>${playoffLabel(base)}</strong> — and if you get in, <strong>${titlePct(base)}</strong> to win the title (<strong>${oddsPct(base.champ)}</strong> overall).`} The lineup move is priced on this week alone; trades and waiver adds are priced over the rest of the season — all by the same 3,000-sim engine as Season Outlook. In a redraft league this season is the whole game, so every move here is a win-now move.</p>
             ${top.length ? top.map((m, i) => `<div class="odds-row">
                 <div class="odds-rank">${i + 1}</div>
                 <div class="odds-main"><div class="odds-title"><span class="odds-kind">${m.kind}</span>${esc(m.title)}</div><div class="odds-sub">${esc(m.sub)}</div></div>
-                <div class="odds-delta">+${(m.dChamp * 100).toFixed(1)}%<small>overall title odds</small></div>
+                ${m.kind === "Lineup"
+                  ? `<div class="odds-delta">+${m.gain.toFixed(1)} pts<small>this week</small><small>${fmtWkDelta(m.dPlayoff)} playoff odds · ${fmtWkDelta(m.dChamp)} title odds</small></div>`
+                  : `<div class="odds-delta">+${(m.dChamp * 100).toFixed(1)}%<small>overall title odds</small></div>`}
               </div>`).join("") : `<p class="odds-none">No move on the board raises your title odds right now — the set lineup is already the optimal one, nobody on the wire clears the bar, and no trade that helps this season prices fairly. Standing pat is the move.</p>`}
           </div>`;
       };
