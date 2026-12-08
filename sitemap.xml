@@ -826,6 +826,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://thefantasyforensics.com/players/tyreek-hill/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://thefantasyforensics.com/players/isaiah-williams/</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.7</priority>
@@ -834,6 +839,11 @@
     <loc>https://thefantasyforensics.com/players/dameon-pierce/</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://thefantasyforensics.com/command-center/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://thefantasyforensics.com/trade-calculator/</loc>
