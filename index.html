@@ -4311,7 +4311,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
           <div id="wtw-out"></div>
         </div>
         <h2 class="block-title">Power Rankings</h2>
-        <div class="share-row"><button type="button" class="share-btn" id="share-power">Share rankings as image</button></div>
+        <div class="share-row"><button type="button" class="share-btn" id="share-power">Share rankings to your league chat</button></div>
         <div id="power-list"></div>
         <details class="how-box">
           <summary>How this works</summary>
@@ -8982,12 +8982,12 @@ ${rdP ? "" : `
             <div><h4>Fit for ${esc(nameB)}</h4><ul>${notesB.map(noteHtml).join("")}</ul></div>
           </div>
           ${window.SeasonSim ? window.SeasonSim.calcImpactHtml() : ""}
-          <div class="share-row"><button type="button" class="share-btn" id="share-verdict">Share verdict as image</button></div>
+          <div class="share-row"><button type="button" class="share-btn" id="share-verdict">Share verdict to your league chat</button></div>
           </details>`;
         const sv = document.getElementById("share-verdict");
         if (sv) sv.addEventListener("click", () => { if (typeof window.shareVerdictImage === "function") window.shareVerdictImage(); });
         const cl = document.getElementById("copy-trade-link");
-        if (cl) cl.addEventListener("click", () => { const url = buildShareTradeUrl(); if (url) copyLinkWithFeedback(cl, url); });
+        if (cl) cl.addEventListener("click", () => { const url = buildShareTradeUrl(); if (url) copyLinkWithFeedback(cl, url, "calc_trade_link"); });
         const vm = el.querySelector(".verdict-more");
         if (vm) vm.addEventListener("toggle", () => { const s = vm.querySelector("summary"); if (s) s.textContent = vm.open ? "Hide in-depth analysis" : "See in-depth analysis"; });
       }
@@ -9054,7 +9054,8 @@ ${rdP ? "" : `
           return !!ok;
         } catch (e) { return false; }
       }
-      function copyLinkWithFeedback(btn, text) {
+      function copyLinkWithFeedback(btn, text, kind) {
+        try { if (kind && typeof gtag === "function") gtag("event", "share_click", { share_type: kind }); } catch (e) { /* analytics never blocks a share */ }
         const orig = btn.dataset.origLabel || btn.textContent;
         btn.dataset.origLabel = orig;
         const done = () => { btn.textContent = "Link copied ✓"; setTimeout(() => { btn.textContent = orig; }, 2000); };
@@ -20331,7 +20332,7 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
           const adjs = sideAdjRT(t);
           const sides = t.s.map((sd, i) => sideHtml(sd, hlPid, adjs[i])).join(`<div class="rt-swap" aria-hidden="true">⇄</div>`);
           const take = tradeTake(t);
-          const shareBtn = rtShareable(t) ? `<div class="share-row"><button type="button" class="share-btn" data-rt-share="${RT.trades.indexOf(t)}">Share trade as image</button> <button type="button" class="share-btn share-copy" data-rt-link="${RT.trades.indexOf(t)}">Copy link</button></div>` : "";
+          const shareBtn = rtShareable(t) ? `<div class="share-row"><button type="button" class="share-btn" data-rt-share="${RT.trades.indexOf(t)}">Share trade to your league chat</button> <button type="button" class="share-btn share-copy" data-rt-link="${RT.trades.indexOf(t)}">Copy link</button></div>` : "";
           return `<div class="rt-card">
             <div class="rt-card-top"><span class="rt-date">${fmtDate(t.d)}</span>${badge}<span class="rt-league">${esc(t.lg)} · ${t.nt} teams</span></div>
             <div class="rt-sides${t.s.length > 2 ? " rt-sides-3" : ""}">${sides}</div>
@@ -20627,7 +20628,7 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
           const t = RT.trades[+b.dataset.rtLink];
           if (!t) return;
           const url = rtTradeLink(t);
-          if (url && typeof copyLinkWithFeedback === "function") copyLinkWithFeedback(b, url);
+          if (url && typeof copyLinkWithFeedback === "function") copyLinkWithFeedback(b, url, "real_trade_link");
         });
 
         /* ---------- calculator tie-in: "Recently traded for" strip ---------- */
@@ -20669,7 +20670,7 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
             }).join("");
           } catch (e) { totals = ""; }
           const take = tradeTake(t);
-          const shareLink = rtShareable(t) ? `<button type="button" class="rt-strip-link" data-rt-share="${RT.trades.indexOf(t)}">Share as image</button> <button type="button" class="rt-strip-link" data-rt-link="${RT.trades.indexOf(t)}">Copy link</button>` : "";
+          const shareLink = rtShareable(t) ? `<button type="button" class="rt-strip-link" data-rt-share="${RT.trades.indexOf(t)}">Share to league chat</button> <button type="button" class="rt-strip-link" data-rt-link="${RT.trades.indexOf(t)}">Copy link</button>` : "";
           return `<div class="rt-mini"><div class="rt-mini-top"><span class="rt-date">${fmtDate(t.d)}</span>${badge}</div>${lines}${totals}${take ? `<div class="rt-take rt-take-${take.kind}">${take.html}</div>` : ""}${shareLink}</div>`;
         }
         function syncStrip() {
@@ -21382,6 +21383,7 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
         ctx.textAlign = "left";
       }
       function shDeliver(canvas, filename) {
+        try { if (typeof gtag === "function") gtag("event", "share_click", { share_type: filename.replace("fantasy-forensics-", "").replace(".png", "") }); } catch (e) { /* analytics never blocks a share */ }
         canvas.toBlob(blob => {
           if (!blob) return;
           const file = new File([blob], filename, { type: "image/png" });
@@ -30365,7 +30367,7 @@ window.__lifeline = (function () {
         <div id="story-modal-body"></div>
         <div class="storym-actions">
           <button type="button" class="share-btn" id="story-copy">Copy synopsis</button>
-          <button type="button" class="share-btn" id="story-share">Share</button>
+          <button type="button" class="share-btn" id="story-share">Share to league chat</button>
           <button type="button" class="share-btn" id="story-open">Open full Storylines →</button>
           <span id="story-copied" class="storym-note" hidden>Copied ✓</span>
         </div>
@@ -30418,10 +30420,11 @@ window.__lifeline = (function () {
         modal.querySelectorAll("[data-story-close]").forEach(el => el.addEventListener("click", close));
         document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) close(); });
         const cp = document.getElementById("story-copy");
-        if (cp) cp.addEventListener("click", async () => { if (await copyText()) flashCopied(); });
+        if (cp) cp.addEventListener("click", async () => { try { if (typeof gtag === "function") gtag("event", "share_click", { share_type: "storylines_copy" }); } catch (e) { /* analytics never blocks a share */ } if (await copyText()) flashCopied(); });
         const sh = document.getElementById("story-share");
         if (sh) sh.addEventListener("click", async () => {
           const t = synopsisText(); if (!t) return;
+          try { if (typeof gtag === "function") gtag("event", "share_click", { share_type: "storylines_share" }); } catch (e) { /* analytics never blocks a share */ }
           if (navigator.share) { try { await navigator.share({ title: "League Storylines", text: t }); } catch (e) {} }
           else if (await copyText()) flashCopied();
         });
@@ -31234,7 +31237,7 @@ window.MS_FROZEN_ROS = {"10214":{"rec":0.793,"rec_td":0.07,"rec_yds":6.943},"102
           cards = `<h3 class="ms-cards-h">Your leagues</h3><div class="ms-cards-grid">` + entries.map(e => `<div class="ms-card"><div class="ms-card-head"><span class="ms-card-name">${esc(e.name)}</span><span class="ms-card-score">${e.score}${e.provisional ? `<span class="ms-prov">Provisional</span>` : ""}</span></div>${e.light ? `<div class="cc-tile-sub">Background snapshot — open the league for the full grade.</div>` : ""}${msFactorRows(e)}${msContextLine(e)}<div class="cc-tile-sub">Each number is your percentile against the other teams in this league.</div></div>`).join("")
             + `</div><p class="cc-tile-sub">A public leaderboard opens as more managers join.</p>`;
         }
-        const shareRow = (agg || (!guest && entries.length)) ? `<div class="share-row"><button type="button" class="share-btn" data-ms-share="1">Share Manager Score as image</button></div>` : "";
+        const shareRow = (agg || (!guest && entries.length)) ? `<div class="share-row"><button type="button" class="share-btn" data-ms-share="1">Share Manager Score to your league chat</button></div>` : "";
         el.innerHTML = top + shareRow + how + cards;
       } catch (e) {}
     };
