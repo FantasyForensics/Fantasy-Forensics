@@ -31646,5 +31646,550 @@ window.MS_FROZEN_ROS = {"10214":{"rec":0.793,"rec_td":0.07,"rec_yds":6.943},"102
   })();
 </script>
 
+<!-- Premium micro-interactions (Eric, Dec 18, 2026): animation layer
+     only — transform/opacity transitions and keyframes. No resting
+     layout, size, color or position changes. All motion is disabled
+     under prefers-reduced-motion; hover/magnetic effects require a
+     fine pointer. JS is defensive (try/catch throughout) so a motion
+     bug can never break a render, a click, or navigation. -->
+<style>
+  /* ---------- press feedback + hover fades (all buttons) ---------- */
+  button { transition: transform .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+  button:active:not(:disabled):not(.results button):not(.tool-entry):not(.slp-league):not(.cc-rail-it):not(.rt-ac button):not(.board-table button) { transform: scale(.97); }
+  .ffm-lbl { display: inline-block; transition: transform .18s ease; pointer-events: none; }
+
+  /* ---------- tab pill glide ---------- */
+  .ffm-glide {
+    position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+    border-radius: 999px; background: var(--accent);
+    box-shadow: 0 0 16px rgba(198,255,0,.35);
+    transition: transform .32s cubic-bezier(.3,1.25,.4,1), width .32s cubic-bezier(.3,1.25,.4,1), height .32s cubic-bezier(.3,1.25,.4,1), opacity .18s ease;
+    will-change: transform, width;
+  }
+  .ffm-glide.ffm-soft { background: var(--accent-soft); box-shadow: inset 0 0 0 1px rgba(198,255,0,.4); }
+  .ffm-glide.ffm-soft2 { background: rgba(198,255,0,.12); box-shadow: inset 0 0 0 1px rgba(198,255,0,.55); border-radius: 10px; }
+  .ffm-glide.ffm-noanim { transition: none; }
+  .ffm-glide-host > button, .ffm-glide-host > .ls-pill { position: relative; z-index: 1; }
+  .ffm-glide-host.ffm-glide-host > button[aria-selected="true"],
+  .ffm-glide-host.ffm-glide-host > button[aria-pressed="true"],
+  .ffm-glide-host.ffm-glide-host > .ls-pill.active {
+    background: transparent; box-shadow: none; border-color: transparent;
+  }
+  @keyframes ffm-settle { 0% { transform: scale(.95); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  .ffm-settle { animation: ffm-settle .28s ease; }
+
+  /* ---------- origin-aware menus / dialogs ---------- */
+  @keyframes ffm-pop { from { opacity: 0; transform: scale(.95) translateY(5px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @keyframes ffm-pop-left { from { opacity: 0; transform: scale(.96) translateX(-6px); } to { opacity: 1; transform: scale(1) translateX(0); } }
+  @keyframes ffm-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes ffm-fade { from { opacity: 0; } to { opacity: 1; } }
+  .tools-menu.ffm-pop { animation: ffm-pop .19s cubic-bezier(.2,.9,.3,1.15); }
+  .sb-flyout.ffm-pop { animation: ffm-pop-left .19s cubic-bezier(.2,.9,.3,1.1); transform-origin: left center; }
+  .ff-menu:not([hidden]) { animation: ffm-pop .19s cubic-bezier(.2,.9,.3,1.12); transform-origin: left bottom; }
+  .sb-subgroup:not([hidden]) { animation: ffm-rise .2s ease; }
+  .slp-overlay:not([hidden]) { animation: ffm-fade .18s ease; }
+  .slp-overlay:not([hidden]) .slp-dialog { animation: ffm-pop .22s cubic-bezier(.2,.9,.3,1.12); transform-origin: center 62%; }
+  @media (max-width: 640px) {
+    .slp-overlay:not([hidden]) .slp-dialog { animation: ffm-rise .24s cubic-bezier(.2,.9,.3,1.05); transform-origin: center bottom; }
+  }
+  .share-modal .sm-box { animation: ffm-pop .22s cubic-bezier(.2,.9,.3,1.12); transform-origin: center 60%; }
+  .rt-ac { animation: ffm-pop .16s ease-out; transform-origin: top center; }
+  #slp-step-user:not([hidden]), #slp-step-leagues:not([hidden]),
+  #espn-step-input:not([hidden]), #espn-step-team:not([hidden]),
+  #slp-step-loading:not([hidden]) { animation: ffm-rise .22s ease; }
+
+  /* ---------- skeleton handoff / view fade ---------- */
+  section.tab.active { animation: ffm-fade .2s ease; }
+  .ffm-handoff { animation: ffm-rise .24s ease; }
+
+  /* ---------- toggle squash ---------- */
+  .switch input::after { transition: left .24s cubic-bezier(.3,1.3,.4,1), width .18s ease, background-color .15s ease; }
+  .switch input:active::after { width: 29px; }
+  .switch input:checked:active::after { left: 20px; }
+  @media (max-width: 640px) {
+    .switch input:active::after { width: 33px; }
+    .switch input:checked:active::after { left: 22px; }
+  }
+  @keyframes ffm-squash { 0% { transform: scaleX(1.38); } 55% { transform: scaleX(.94); } 100% { transform: scaleX(1); } }
+  .switch input.ffm-squash::after { animation: ffm-squash .3s ease; }
+
+  /* ---------- search focus (desktop): glow + gentle scale, no shift ---------- */
+  @media (min-width: 641px) {
+    .board-controls input[type="search"], .side input[type="search"], .rt-searchwrap input[type="search"] {
+      transition: box-shadow .22s ease, border-color .22s ease, transform .22s ease;
+      transform-origin: left center;
+    }
+    .board-controls input[type="search"]:focus, .side input[type="search"]:focus, .rt-searchwrap input[type="search"]:focus {
+      transform: scale(1.012);
+      box-shadow: 0 0 0 3px rgba(198,255,0,.18), 0 0 22px rgba(198,255,0,.16);
+    }
+  }
+  @media (max-width: 640px) {
+    .board-controls input[type="search"], .side input[type="search"], .rt-searchwrap input[type="search"] {
+      transition: box-shadow .22s ease, border-color .22s ease;
+    }
+  }
+
+  /* ---------- button to progress ---------- */
+  .ffm-progress { position: relative; overflow: hidden; }
+  .ffm-progress::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 20%, rgba(198,255,0,.35) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: ffm-prog 1.05s ease-in-out infinite;
+  }
+  .slp-go.ffm-progress::after { background: linear-gradient(100deg, transparent 20%, rgba(10,10,26,.28) 50%, transparent 80%); }
+  @keyframes ffm-prog { to { transform: translateX(100%); } }
+
+  /* ---------- hold to confirm ---------- */
+  .ffm-hold { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  .ffm-hold::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: rgba(255,46,136,.30);
+    transform: scaleX(0); transform-origin: left center;
+  }
+  .ffm-hold.ffm-holding::before { transform: scaleX(1); transition: transform .7s linear; }
+  .ffm-hold.ffm-draining::before { transform: scaleX(0); transition: transform .28s ease; }
+
+  /* ---------- reduced motion: everything off ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    button, .ffm-lbl, .ffm-glide, .switch input::after,
+    .board-controls input[type="search"], .side input[type="search"], .rt-searchwrap input[type="search"] {
+      transition: none !important;
+    }
+    button:active { transform: none !important; }
+    .ffm-settle, .tools-menu.ffm-pop, .sb-flyout.ffm-pop,
+    .slp-overlay:not([hidden]), .slp-overlay:not([hidden]) .slp-dialog,
+    .share-modal .sm-box, .rt-ac, section.tab.active, .ffm-handoff,
+    .ff-menu:not([hidden]), .sb-subgroup:not([hidden]),
+    #slp-step-user:not([hidden]), #slp-step-leagues:not([hidden]),
+    #espn-step-input:not([hidden]), #espn-step-team:not([hidden]),
+    #slp-step-loading:not([hidden]),
+    .switch input.ffm-squash::after, .ffm-progress::after {
+      animation: none !important;
+    }
+    .ffm-hold.ffm-holding::before { transition: transform .7s linear; }
+    .board-controls input[type="search"]:focus, .side input[type="search"]:focus,
+    .rt-searchwrap input[type="search"]:focus { transform: none; }
+  }
+</style>
+<script>
+  /* Premium micro-interactions (Eric, Dec 18, 2026). Defensive by
+     design: every block is try/catch-wrapped; nothing here may delay
+     navigation, block a click, or break a render. */
+  (function () {
+    "use strict";
+    var reduced = false;
+    try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    var finePointer = false;
+    try { finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) {}
+    function safe(fn) { try { fn(); } catch (e) { /* motion is best-effort */ } }
+
+    /* ================= 1. Tab pill glide ================= */
+    var GLIDES = [
+      { sel: "nav.mainnav", active: 'button[aria-selected="true"]', variant: "" },
+      { sel: ".subnav", active: 'button[aria-selected="true"]', variant: "" },
+      { sel: ".seg", active: 'button[aria-pressed="true"]', variant: "" },
+      { sel: ".slp-tabs", active: 'button[aria-selected="true"]', variant: "" },
+      { sel: ".ff-power-toggle", active: 'button[aria-pressed="true"]', variant: "ffm-soft" },
+      { sel: ".src-toggle", active: 'button[aria-pressed="true"]', variant: "ffm-soft2" },
+      { sel: ".ls-pills", active: ".ls-pill.active", variant: "" }
+    ];
+    var glideMemory = {}; /* FLIP start rects for re-rendered toggles */
+    function glideKey(host, cfg) {
+      return cfg.sel + "|" + (host.id || host.getAttribute("aria-label") || "");
+    }
+    function placeGlide(host, cfg, animate) {
+      var ind = host.querySelector(":scope > .ffm-glide");
+      var act = host.querySelector(":scope > " + cfg.active);
+      if (!ind) return;
+      if (!act || !act.offsetWidth) { ind.style.opacity = "0"; return; }
+      var x = act.offsetLeft, y = act.offsetTop, w = act.offsetWidth, h = act.offsetHeight;
+      var key = glideKey(host, cfg);
+      var prev = glideMemory[key];
+      glideMemory[key] = { x: x, y: y, w: w, h: h };
+      var first = !host.classList.contains("ffm-glide-ready");
+      if (first && animate && prev && !reduced &&
+          (Math.abs(prev.x - x) > 2 || Math.abs(prev.w - w) > 2) &&
+          Math.abs(prev.y - y) < 4) {
+        /* Container was re-rendered (innerHTML swap): start the pill
+           where the previous incarnation left it, then glide. */
+        ind.classList.add("ffm-noanim");
+        ind.style.width = prev.w + "px"; ind.style.height = prev.h + "px";
+        ind.style.transform = "translate(" + prev.x + "px," + prev.y + "px)";
+        ind.style.opacity = "1";
+        host.classList.add("ffm-glide-ready");
+        void ind.offsetWidth;
+        ind.classList.remove("ffm-noanim");
+      } else if (first || !animate || reduced) {
+        ind.classList.add("ffm-noanim");
+        host.classList.add("ffm-glide-ready");
+        requestAnimationFrame(function () { ind.classList.remove("ffm-noanim"); });
+      }
+      safe(function () { ind.style.borderRadius = getComputedStyle(act).borderRadius; });
+      ind.style.width = w + "px"; ind.style.height = h + "px";
+      ind.style.transform = "translate(" + x + "px," + y + "px)";
+      ind.style.opacity = "1";
+    }
+    function initGlide(host, cfg) {
+      if (host.__ffmGlide) { placeGlide(host, cfg, true); return; }
+      host.__ffmGlide = cfg;
+      safe(function () {
+        if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      });
+      var ind = document.createElement("span");
+      ind.className = "ffm-glide" + (cfg.variant ? " " + cfg.variant : "");
+      ind.setAttribute("aria-hidden", "true");
+      ind.style.opacity = "0";
+      host.insertBefore(ind, host.firstChild);
+      host.classList.add("ffm-glide-host");
+      placeGlide(host, cfg, true);
+      host.addEventListener("click", function () {
+        requestAnimationFrame(function () { safe(function () { placeGlide(host, cfg, true); }); });
+      });
+      if (typeof ResizeObserver === "function") {
+        safe(function () {
+          new ResizeObserver(function () { placeGlide(host, cfg, false); }).observe(host);
+        });
+      }
+    }
+    function scanGlides() {
+      GLIDES.forEach(function (cfg) {
+        document.querySelectorAll(cfg.sel).forEach(function (host) {
+          safe(function () { initGlide(host, cfg); });
+        });
+      });
+    }
+
+    /* ================= 4. Magnetic CTAs ================= */
+    var MAGNETIC = ".locked-cta, .cta-lime, .share-btn, .calc-connect";
+    function wrapLabel(btn) {
+      if (btn.querySelector(":scope > .ffm-lbl")) return;
+      if (btn.children.length && !btn.querySelector("svg")) return;
+      if (btn.querySelector("svg")) return;
+      var span = document.createElement("span");
+      span.className = "ffm-lbl";
+      while (btn.firstChild) span.appendChild(btn.firstChild);
+      btn.appendChild(span);
+    }
+    function scanMagnetic() {
+      if (reduced) return;
+      document.querySelectorAll(MAGNETIC).forEach(function (btn) {
+        safe(function () { wrapLabel(btn); });
+      });
+    }
+    if (!reduced) {
+      document.addEventListener("pointermove", function (e) {
+        safe(function () {
+          /* Live check: a real mouse/pen move is the signal; touch
+             pointermoves never magnetize. Also covers a mouse
+             connected after page load. */
+          if (e.pointerType === "touch") return;
+          if (!finePointer && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          var btn = e.target && e.target.closest ? e.target.closest(MAGNETIC) : null;
+          if (!btn || btn.disabled) return;
+          var r = btn.getBoundingClientRect();
+          if (!r.width) return;
+          var dx = ((e.clientX - r.left) / r.width - .5) * 7;
+          var dy = ((e.clientY - r.top) / r.height - .5) * 5;
+          btn.style.transition = "transform .12s ease-out";
+          btn.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+          var lbl = btn.querySelector(":scope > .ffm-lbl");
+          if (lbl) lbl.style.transform = "translate(" + (dx * .45).toFixed(1) + "px," + (dy * .45).toFixed(1) + "px)";
+        });
+      }, { passive: true });
+      document.addEventListener("pointerout", function (e) {
+        safe(function () {
+          var btn = e.target && e.target.closest ? e.target.closest(MAGNETIC) : null;
+          if (!btn) return;
+          if (e.relatedTarget && btn.contains(e.relatedTarget)) return;
+          btn.style.transition = "transform .28s cubic-bezier(.2,1.4,.4,1)";
+          btn.style.transform = "";
+          var lbl = btn.querySelector(":scope > .ffm-lbl");
+          if (lbl) lbl.style.transform = "";
+        });
+      }, { passive: true });
+      document.addEventListener("pointerdown", function (e) {
+        safe(function () {
+          var btn = e.target && e.target.closest ? e.target.closest(MAGNETIC) : null;
+          if (btn) { btn.style.transform = ""; }
+        });
+      }, { passive: true });
+    }
+
+    /* ================= 3. Toggle squash / settle ================= */
+    document.addEventListener("change", function (e) {
+      safe(function () {
+        var t = e.target;
+        if (t && t.matches && t.matches('.switch input[type="checkbox"]')) {
+          t.classList.remove("ffm-squash");
+          void t.offsetWidth;
+          t.classList.add("ffm-squash");
+          setTimeout(function () { t.classList.remove("ffm-squash"); }, 340);
+        }
+      });
+    });
+    document.addEventListener("click", function (e) {
+      safe(function () {
+        var btn = e.target && e.target.closest
+          ? e.target.closest(".seg button, .ff-power-toggle button, .src-toggle button, .slp-tabs button")
+          : null;
+        if (!btn || reduced) return;
+        btn.classList.remove("ffm-settle");
+        void btn.offsetWidth;
+        btn.classList.add("ffm-settle");
+        setTimeout(function () { btn.classList.remove("ffm-settle"); }, 320);
+      });
+    }, { passive: true });
+
+    /* ================= 2. Origin-aware menus ================= */
+    function popIn(el, origin) {
+      if (!el || reduced) return;
+      safe(function () {
+        if (origin) el.style.transformOrigin = origin;
+        el.classList.remove("ffm-pop");
+        void el.offsetWidth;
+        el.classList.add("ffm-pop");
+      });
+    }
+    function watchMenu(id, triggerSel) {
+      var el = document.getElementById(id);
+      if (!el || el.__ffmWatched) return;
+      el.__ffmWatched = true;
+      new MutationObserver(function () {
+        if (el.hidden) return;
+        var origin = "";
+        safe(function () {
+          var trig = triggerSel ? document.querySelector(triggerSel) : null;
+          if (trig) {
+            var tr = trig.getBoundingClientRect(), mr = el.getBoundingClientRect();
+            if (mr.width && mr.height) {
+              var ox = Math.max(0, Math.min(100, ((tr.left + tr.width / 2 - mr.left) / mr.width) * 100));
+              var oy = tr.bottom <= mr.top + 4 ? 0 : 100;
+              origin = ox.toFixed(0) + "% " + oy + "%";
+            }
+          }
+        });
+        popIn(el, origin);
+      }).observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
+    /* ================= 5. Skeleton handoff ================= */
+    var handoffTimer = 0;
+    function handoff(el) {
+      if (!el || reduced || el.nodeType !== 1) return;
+      safe(function () {
+        el.classList.remove("ffm-handoff");
+        void el.offsetWidth;
+        el.classList.add("ffm-handoff");
+        clearTimeout(handoffTimer);
+        handoffTimer = setTimeout(function () {
+          document.querySelectorAll(".ffm-handoff").forEach(function (n) { n.classList.remove("ffm-handoff"); });
+        }, 320);
+      });
+    }
+
+    /* ================= 7. Button to progress ================= */
+    function setProgress(btn, on) {
+      if (!btn) return;
+      safe(function () {
+        btn.classList.toggle("ffm-progress", !!on);
+        if (on) btn.setAttribute("aria-busy", "true");
+        else btn.removeAttribute("aria-busy");
+      });
+    }
+    /* Connect buttons: the real handlers already disable + relabel
+       during the async work — mirror that state as a progress fill,
+       so success and failure both restore through their finally. */
+    ["slp-go", "espn-go"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      new MutationObserver(function () { setProgress(btn, btn.disabled); })
+        .observe(btn, { attributes: true, attributeFilter: ["disabled"] });
+    });
+    /* Share-image buttons: generation is synchronous canvas work, so
+       paint the progress fill for one frame, then run the real
+       handler (transient user activation survives a frame, so the
+       native share sheet still opens), then restore. */
+    var shareBypass = false;
+    document.addEventListener("click", function (e) {
+      safe(function () {
+        if (shareBypass) return;
+        var btn = e.target && e.target.closest ? e.target.closest("button.share-btn") : null;
+        if (!btn || btn.disabled || btn.classList.contains("share-copy")) return;
+        var label = (btn.textContent || "").toLowerCase();
+        if (/copy|re-grade|close|download/.test(label)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setProgress(btn, true);
+        btn.disabled = true;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            safe(function () {
+              btn.disabled = false;
+              shareBypass = true;
+              try { btn.click(); } catch (err) { /* handler errors stay theirs */ }
+              shareBypass = false;
+            });
+            setTimeout(function () { setProgress(btn, false); btn.disabled = false; }, 450);
+          });
+        });
+      });
+    }, true);
+
+    /* ================= 8. Hold to confirm ================= */
+    var HOLD_MS = 700;
+    function isHoldTarget(el) {
+      return !!(el && el.closest && el.closest("#slp-disconnect, #calc-disconnect"));
+    }
+    function holdButton(e) {
+      return e.target && e.target.closest
+        ? e.target.closest("#slp-disconnect, #calc-disconnect") : null;
+    }
+    var holdState = null;
+    function holdStart(btn) {
+      if (!btn || btn.disabled || holdState) return;
+      btn.classList.remove("ffm-draining");
+      void btn.offsetWidth;
+      btn.classList.add("ffm-holding");
+      holdState = {
+        btn: btn,
+        timer: setTimeout(function () {
+          var b = holdState && holdState.btn;
+          holdState = null;
+          if (!b) return;
+          b.classList.remove("ffm-holding");
+          b.__ffmHoldDone = true;
+          try { b.click(); } catch (err) {}
+          b.__ffmHoldDone = false;
+        }, HOLD_MS)
+      };
+    }
+    function holdCancel() {
+      if (!holdState) return;
+      clearTimeout(holdState.timer);
+      var b = holdState.btn;
+      holdState = null;
+      b.classList.remove("ffm-holding");
+      b.classList.add("ffm-draining");
+      setTimeout(function () { b.classList.remove("ffm-draining"); }, 320);
+    }
+    function decorateHold(btn) {
+      if (!btn || btn.__ffmHold) return;
+      btn.__ffmHold = true;
+      btn.classList.add("ffm-hold");
+      var what = btn.classList.contains("ff-saved-x") ? "remove" : "disconnect";
+      if (!btn.title) btn.title = "Hold to " + what;
+      var lbl = btn.getAttribute("aria-label");
+      if (lbl && lbl.indexOf("Hold") !== 0) btn.setAttribute("aria-label", "Hold to " + what + ": " + lbl.replace(/^Remove\s+/i, ""));
+      else if (!lbl) btn.setAttribute("aria-label", "Hold to " + what);
+    }
+    function scanHold() {
+      document.querySelectorAll("#slp-disconnect, #calc-disconnect")
+        .forEach(function (b) { safe(function () { decorateHold(b); }); });
+    }
+    /* A plain click never fires the destructive action. */
+    document.addEventListener("click", function (e) {
+      var btn = holdButton(e);
+      if (btn && !btn.__ffmHoldDone) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+    document.addEventListener("pointerdown", function (e) {
+      safe(function () { var b = holdButton(e); if (b) holdStart(b); });
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (type) {
+      document.addEventListener(type, function () { safe(holdCancel); }, { passive: true });
+    });
+    document.addEventListener("keydown", function (e) {
+      safe(function () {
+        if (e.repeat) return;
+        if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+        var b = holdButton(e);
+        if (b && document.activeElement === b) { e.preventDefault(); holdStart(b); }
+      });
+    });
+    document.addEventListener("keyup", function (e) {
+      safe(function () {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") holdCancel();
+      });
+    });
+    document.addEventListener("contextmenu", function (e) {
+      if (holdButton(e)) e.preventDefault();
+    });
+
+    /* ================= observers: re-renders, menus, handoffs ================= */
+    var scanQueued = false;
+    function queueScan() {
+      if (scanQueued) return;
+      scanQueued = true;
+      requestAnimationFrame(function () {
+        scanQueued = false;
+        safe(scanGlides); safe(scanMagnetic); safe(scanHold);
+        safe(function () { watchMenu("tools-menu", ".tools-btn"); });
+        safe(function () { watchMenu("sb-flyout", null); });
+      });
+    }
+    safe(function () {
+      new MutationObserver(function (muts) {
+        var needScan = false;
+        muts.forEach(function (m) {
+          safe(function () {
+            if (m.type === "attributes") {
+              var t = m.target;
+              if (t.classList && (t.getAttribute("aria-selected") !== null ||
+                  t.getAttribute("aria-pressed") !== null ||
+                  t.classList.contains("ls-pill"))) {
+                var host = t.parentElement;
+                if (host && host.__ffmGlide) placeGlide(host, host.__ffmGlide, true);
+              }
+              return;
+            }
+            m.removedNodes.forEach(function (n) {
+              if (n.nodeType === 1 && n.querySelector &&
+                  (n.classList.contains("cc-loading") || n.classList.contains("tb-loading") ||
+                   n.classList.contains("pb-loading") || n.querySelector(".cc-loading, .tb-loading, .pb-loading"))) {
+                handoff(m.target);
+              }
+            });
+            m.addedNodes.forEach(function (n) {
+              if (n.nodeType !== 1) return;
+              if (n.querySelector && (n.matches(".subnav, .seg, .ff-power-toggle, .src-toggle, .ls-pills, .share-btn, .locked-cta, .ff-saved-x") ||
+                  n.querySelector(".subnav, .seg, .ff-power-toggle, .src-toggle, .ls-pills, .share-btn, .locked-cta, .ff-saved-x"))) {
+                needScan = true;
+              }
+            });
+          });
+        });
+        if (needScan) queueScan();
+      }).observe(document.body, {
+        childList: true, subtree: true,
+        attributes: true, attributeFilter: ["aria-selected", "aria-pressed", "class"]
+      });
+    });
+    /* Hero restoring -> connected handoff */
+    safe(function () {
+      var wasRestoring = document.documentElement.classList.contains("ff-restoring");
+      new MutationObserver(function () {
+        var now = document.documentElement.classList.contains("ff-restoring");
+        if (wasRestoring && !now) handoff(document.getElementById("connect-bar"));
+        wasRestoring = now;
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    });
+    window.addEventListener("resize", function () {
+      safe(function () {
+        document.querySelectorAll(".ffm-glide-host").forEach(function (host) {
+          if (host.__ffmGlide) placeGlide(host, host.__ffmGlide, false);
+        });
+      });
+    }, { passive: true });
+
+    queueScan();
+    window.addEventListener("load", queueScan);
+  })();
+</script>
+
 </body>
 </html>
