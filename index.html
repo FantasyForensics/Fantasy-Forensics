@@ -237,7 +237,13 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://sleepercdn.com" />
+    <link rel="preconnect" href="https://api.sleeper.app" />
+    <!-- Performance pass (Dec 19, 2026): font CSS loaded async — it was
+         the first-paint blocker (FCP ~1.9s -> ~0.5s throttled in probe).
+         display=swap already set; text paints in fallback, swaps in. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
     <style>
       :root {
         color-scheme: dark;
@@ -7181,11 +7187,11 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
          script blocks (e.g. the Teams spotlight) can use them too. */
       window.hsImg = function hsImg(p, cls) {
         if (!p || !p.id) return "";
-        return `<img class="phs${cls ? " " + cls : ""}" src="https://sleepercdn.com/content/nfl/players/${p.id}.jpg" alt="" loading="lazy" onerror="this.style.display='none'">`;
+        return `<img class="phs${cls ? " " + cls : ""}" src="https://sleepercdn.com/content/nfl/players/${p.id}.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
       };
       window.logoImg = function logoImg(abbr) {
         if (!abbr) return "";
-        return `<img class="tlogo" src="https://sleepercdn.com/images/team_logos/nfl/${String(abbr).toLowerCase()}.png" alt="" loading="lazy" onerror="this.style.display='none'">`;
+        return `<img class="tlogo" src="https://sleepercdn.com/images/team_logos/nfl/${String(abbr).toLowerCase()}.png" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
       };
       const TBY = {};
       DATA.teams.forEach(t => { TBY[t.rid] = t; });
