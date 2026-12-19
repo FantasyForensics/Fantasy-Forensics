@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) — same GA4 property + owner opt-out gate as the main site -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LN6ZHJN6C"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+window.__ffGaOwners = ['thefantasyforensics@gmail.com'];
+try {
+  var ffGaQ = new URLSearchParams(location.search);
+  if (ffGaQ.get('ff_ga') === 'off') localStorage.setItem('ff_ga_off', '1');
+  if (ffGaQ.get('ff_ga') === 'on') localStorage.removeItem('ff_ga_off');
+  for (var ffK = 0; ffK < localStorage.length; ffK++) {
+    var ffKey = localStorage.key(ffK) || '';
+    if (ffKey.indexOf('firebase:authUser:') === 0) {
+      var ffU = JSON.parse(localStorage.getItem(ffKey) || 'null');
+      if (ffU && ffU.email && window.__ffGaOwners.indexOf(String(ffU.email).toLowerCase()) >= 0) localStorage.setItem('ff_ga_off', '1');
+    }
+  }
+  window.__ffGaOff = localStorage.getItem('ff_ga_off') === '1';
+} catch (e) { window.__ffGaOff = false; }
+if (!window.__ffGaOff) {
+  gtag('js', new Date());
+  gtag('config', 'G-0LN6ZHJN6C');
+}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantasy Football Playoff Odds — Who's In, Who's on the Bubble | Fantasy Forensics</title>
+<meta name="description" content="Playoff odds and title odds for every team in your connected league, from simulations of the real remaining schedule — dynasty and redraft, free.">
+<link rel="canonical" href="https://thefantasyforensics.com/playoff-odds/">
+<meta property="og:title" content="Fantasy Football Playoff Odds — Who's In, Who's on the Bubble | Fantasy Forensics">
+<meta property="og:description" content="Playoff odds and title odds for every team in your connected league, from simulations of the real remaining schedule — dynasty and redraft, free.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://thefantasyforensics.com/playoff-odds/">
+<meta property="og:image" content="https://thefantasyforensics.com/og-image.png">
+<link rel="icon" href="https://thefantasyforensics.com/favicon.png">
+<style>
+:root{--bg:#0b0f16;--card:#121826;--line:#22304a;--txt:#e8edf5;--dim:#9fb0c7;--acc:#a3e635;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+header.site{display:flex;justify-content:space-between;align-items:center;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.logo{font-weight:800;font-size:19px;color:var(--txt)}.logo span{color:var(--acc)}
+nav.top a{margin-left:16px;font-size:14px}
+h1{font-size:30px;line-height:1.2;margin:6px 0 8px}h2{font-size:21px;margin:30px 0 10px}
+.sub{color:var(--dim);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right}
+.up{color:var(--acc)}.down{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:19px}.kv span{color:var(--dim);font-size:13px}
+.cta{background:#16240f;border:1px solid #3f6212;border-radius:12px;padding:16px 18px;margin:26px 0}
+.cta a{font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;color:var(--dim);font-size:13px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--dim);margin-right:6px}
+</style>
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Fantasy Forensics Playoff Odds",
+    "url": "https://thefantasyforensics.com/playoff-odds/",
+    "description": "Playoff odds and title odds for every team in your connected league, from simulations of the real remaining schedule — dynasty and redraft, free.",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Fantasy Forensics",
+      "url": "https://thefantasyforensics.com/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Fantasy Forensics",
+        "item": "https://thefantasyforensics.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Playoff Odds",
+        "item": "https://thefantasyforensics.com/playoff-odds/"
+      }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a class="logo" href="https://thefantasyforensics.com/">Fantasy <span>Forensics</span></a><nav class="top"><a href="https://thefantasyforensics.com/players/">Rankings</a><a href="https://thefantasyforensics.com/risers-fallers/">Risers &amp; Fallers</a><a href="https://thefantasyforensics.com/">Trade Calculator</a></nav></header>
+
+<h1>Playoff Odds</h1>
+<h2>Who's in, who's on the bubble, who is playing for next year</h2><p>Standings tell you where teams sit today. Playoff Odds tells you where they are likely to finish. Every team in your connected Sleeper or ESPN league gets a playoff chance and a title chance from simulations of the rest of the season — the real remaining schedule, rest-of-season projections, and the league's actual playoff format, including how many teams get in.</p><p>That matters because the schedule is not fair. A team a game back with soft matchups ahead can be more likely to get in than the team ahead of it facing the league's best rosters. The odds make that visible, team by team, instead of leaving it to vibes in the group chat.</p><h2>What each remaining game swings</h2><p>The page pairs the odds table with the path: which results move your number, who you are really competing with for the last spot, and whether tiebreakers help or hurt you. A team that is mathematically alive but needs a miracle looks different from a team that controls its own destiny, and the tool says so plainly — eliminated means eliminated, not a rounded-down guess.</p><p>Use the odds to set your trade stance. A bubble team with a real path should be buying carefully; a team whose odds have collapsed in a dynasty league should be selling veterans for picks while contenders still pay. The Power Rankings page carries the same title chance as its headline number, so the two views always agree.</p><h2>Who it is for</h2><p>Managers deciding whether to push for the playoffs or pivot to next season, commissioners who want an honest picture of the race, and anyone settling a group-chat argument about who is actually in trouble. Works for dynasty and redraft leagues on Sleeper and ESPN.</p>
+
+<div class="cta"><strong>See your playoff odds.</strong><br>
+Connect your league in the free tools and Playoff Odds builds around your standings and schedule. <a href="https://thefantasyforensics.com/">Open the free Fantasy Forensics tools</a>.</div>
+
+<h2>Free during launch</h2>
+<p>The Fantasy Forensics tools are free during launch — connect a Sleeper or ESPN league, or browse and grade trades as a guest with no account. Joining the founding list locks in founding pricing of $3.99/month or $29.99/year for life when premium opens.</p>
+<p class='sub'>More free tools: <a href='https://thefantasyforensics.com/command-center/'>Command Center</a> · <a href='https://thefantasyforensics.com/trade-calculator/'>Trade Calculator</a> · <a href='https://thefantasyforensics.com/power-rankings/'>Power Rankings</a> · <a href='https://thefantasyforensics.com/player-values/'>Player Values</a> · <a href='https://thefantasyforensics.com/waiver-targets/'>Waiver Targets</a> · <strong>Playoff Odds</strong> · <a href='https://thefantasyforensics.com/manager-score/'>Manager Score</a> · <a href='https://thefantasyforensics.com/player-targets/'>Player Targets</a> · <a href='https://thefantasyforensics.com/real-trades/'>Real Trades</a> · <a href='https://thefantasyforensics.com/lineup-analyzer/'>Lineup Analyzer</a> · <a href='https://thefantasyforensics.com/draft-room/'>Draft Room</a> · <a href='https://thefantasyforensics.com/risers-fallers/'>Risers & Fallers</a> · <a href='https://thefantasyforensics.com/players/'>Dynasty Rankings</a> · <a href='https://thefantasyforensics.com/insights/'>Insights</a></p>
+
+<footer>Fantasy Forensics — free dynasty and redraft tools: trade grades, power rankings and player values, all from our proprietary algorithm. <a href="https://thefantasyforensics.com/">Open the tools</a> · Values last updated December 15, 2026.</footer>
+</div>
+</body>
+</html>

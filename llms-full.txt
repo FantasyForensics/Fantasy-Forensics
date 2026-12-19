@@ -85,6 +85,13 @@ The tools are free during launch, and the free tools need no account. Joining th
 - [Draft Room](https://thefantasyforensics.com/draft-room/)
 - [Player Values](https://thefantasyforensics.com/players/)
 - [Risers & Fallers](https://thefantasyforensics.com/risers-fallers/)
+- [Player Values guide](https://thefantasyforensics.com/player-values/)
+- [Waiver Targets](https://thefantasyforensics.com/waiver-targets/)
+- [Playoff Odds](https://thefantasyforensics.com/playoff-odds/)
+- [Manager Score](https://thefantasyforensics.com/manager-score/)
+- [Player Targets](https://thefantasyforensics.com/player-targets/)
+- [Real Trades](https://thefantasyforensics.com/real-trades/)
+- [Lineup Analyzer](https://thefantasyforensics.com/lineup-analyzer/)
 - [Insights](https://thefantasyforensics.com/insights/)
 - [Sitemap](https://thefantasyforensics.com/sitemap.xml): Every public page, including all player value pages and Insights articles.
 - [llms.txt](https://thefantasyforensics.com/llms.txt): The short version of this guide.

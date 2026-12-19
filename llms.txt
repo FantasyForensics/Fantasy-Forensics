@@ -14,6 +14,13 @@ Fantasy Forensics helps fantasy football managers make trade and roster decision
 - [Power Rankings](https://thefantasyforensics.com/power-rankings/): Dynasty and redraft power rankings showing who is most likely to win the league, alongside franchise value rankings.
 - [Draft Room](https://thefantasyforensics.com/draft-room/): A value-ordered draft board per league, with mock drafts and a live draft tracker for dynasty and redraft.
 - [Risers & Fallers](https://thefantasyforensics.com/risers-fallers/): The biggest dynasty player value risers and fallers, with values and trends.
+- [Player Values](https://thefantasyforensics.com/player-values/): Dynasty and redraft player values on one scale, recalculated for your league's scoring when you connect.
+- [Waiver Targets](https://thefantasyforensics.com/waiver-targets/): Available players in your connected league who actually improve your lineup.
+- [Playoff Odds](https://thefantasyforensics.com/playoff-odds/): Playoff and title odds for every team from simulations of the real remaining schedule.
+- [Manager Score](https://thefantasyforensics.com/manager-score/): A grade for how well every manager in your league is running their team.
+- [Player Targets](https://thefantasyforensics.com/player-targets/): Trade targets matched to your roster's weakest spots and your buy or sell stance.
+- [Real Trades](https://thefantasyforensics.com/real-trades/): Actual completed trades from real leagues, graded — what players really cost.
+- [Lineup Analyzer](https://thefantasyforensics.com/lineup-analyzer/): Your best starting lineup for the week, with injury designations and close calls flagged.
 - [Insights](https://thefantasyforensics.com/insights/): Dynasty analysis articles — value recaps, trade market movers, and strategy guides, including how the value adjustment works.
 
 Inside the app, a connected league also gets: a lineup analyzer, waiver targets, a bye week planner, starters-at-risk alerts, team portfolio and next-move recommendations, player targets, counteroffer and upgrade finders, real-trade grades from actual completed trades, an opportunity radar, playoff odds and playoff path, schedule difficulty, league storylines, and a manager score for every team in the league.
