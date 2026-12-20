@@ -95,3 +95,12 @@ The tools are free during launch, and the free tools need no account. Joining th
 - [Insights](https://thefantasyforensics.com/insights/)
 - [Sitemap](https://thefantasyforensics.com/sitemap.xml): Every public page, including all player value pages and Insights articles.
 - [llms.txt](https://thefantasyforensics.com/llms.txt): The short version of this guide.
+
+## Policies
+
+- [Privacy Policy](https://thefantasyforensics.com/privacy/)
+- [Terms of Use](https://thefantasyforensics.com/terms/)
+- [Cookie Policy](https://thefantasyforensics.com/cookies/)
+- [Refund Policy](https://thefantasyforensics.com/refunds/)
+- [Accessibility](https://thefantasyforensics.com/accessibility/)
+- [Contact](https://thefantasyforensics.com/contact/)

@@ -43,3 +43,12 @@ The tools are free during launch. Joining the founding list locks in founding pr
 ## Optional
 
 - [Sitemap](https://thefantasyforensics.com/sitemap.xml): Every public page, including all player value pages and Insights articles.
+
+## Policies
+
+- [Privacy Policy](https://thefantasyforensics.com/privacy/)
+- [Terms of Use](https://thefantasyforensics.com/terms/)
+- [Cookie Policy](https://thefantasyforensics.com/cookies/)
+- [Refund Policy](https://thefantasyforensics.com/refunds/)
+- [Accessibility](https://thefantasyforensics.com/accessibility/)
+- [Contact](https://thefantasyforensics.com/contact/)

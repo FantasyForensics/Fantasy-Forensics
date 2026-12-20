@@ -7,6 +7,9 @@
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
+/* Consent Mode (Dec 19, 2026): analytics cookies off until the visitor
+   accepts in the app banner (choice stored as ff_consent, same origin). */
+try { gtag('consent', 'default', {analytics_storage: localStorage.getItem('ff_consent') === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'}); } catch (e) {}
 window.__ffGaOwners = ['thefantasyforensics@gmail.com'];
 try {
   var ffGaQ = new URLSearchParams(location.search);

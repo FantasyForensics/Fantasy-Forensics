@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) — same GA4 property + owner opt-out gate as the main site -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LN6ZHJN6C"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+/* Consent Mode (Dec 19, 2026): analytics cookies off until the visitor
+   accepts in the app banner (choice stored as ff_consent, same origin). */
+try { gtag('consent', 'default', {analytics_storage: localStorage.getItem('ff_consent') === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'}); } catch (e) {}
+window.__ffGaOwners = ['thefantasyforensics@gmail.com'];
+try {
+  var ffGaQ = new URLSearchParams(location.search);
+  if (ffGaQ.get('ff_ga') === 'off') localStorage.setItem('ff_ga_off', '1');
+  if (ffGaQ.get('ff_ga') === 'on') localStorage.removeItem('ff_ga_off');
+  for (var ffK = 0; ffK < localStorage.length; ffK++) {
+    var ffKey = localStorage.key(ffK) || '';
+    if (ffKey.indexOf('firebase:authUser:') === 0) {
+      var ffU = JSON.parse(localStorage.getItem(ffKey) || 'null');
+      if (ffU && ffU.email && window.__ffGaOwners.indexOf(String(ffU.email).toLowerCase()) >= 0) localStorage.setItem('ff_ga_off', '1');
+    }
+  }
+  window.__ffGaOff = localStorage.getItem('ff_ga_off') === '1';
+} catch (e) { window.__ffGaOff = false; }
+if (!window.__ffGaOff) {
+  gtag('js', new Date());
+  gtag('config', 'G-0LN6ZHJN6C');
+}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | Fantasy Forensics</title>
+<meta name="description" content="What Fantasy Forensics collects, why, and how to delete it. We never sell your data.">
+<link rel="canonical" href="https://thefantasyforensics.com/privacy/">
+<meta property="og:title" content="Privacy Policy | Fantasy Forensics">
+<meta property="og:description" content="What Fantasy Forensics collects, why, and how to delete it. We never sell your data.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://thefantasyforensics.com/privacy/">
+<meta property="og:image" content="https://thefantasyforensics.com/og-image.png">
+<link rel="icon" href="https://thefantasyforensics.com/favicon.png">
+<style>
+:root{--bg:#0b0f16;--card:#121826;--line:#22304a;--txt:#e8edf5;--dim:#9fb0c7;--acc:#a3e635;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+header.site{display:flex;justify-content:space-between;align-items:center;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.logo{font-weight:800;font-size:19px;color:var(--txt)}.logo span{color:var(--acc)}
+nav.top a{margin-left:16px;font-size:14px}
+h1{font-size:30px;line-height:1.2;margin:6px 0 8px}h2{font-size:21px;margin:30px 0 10px}
+.sub{color:var(--dim);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right}
+.up{color:var(--acc)}.down{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:19px}.kv span{color:var(--dim);font-size:13px}
+.cta{background:#16240f;border:1px solid #3f6212;border-radius:12px;padding:16px 18px;margin:26px 0}
+.cta a{font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;color:var(--dim);font-size:13px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--dim);margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a class="logo" href="https://thefantasyforensics.com/">Fantasy <span>Forensics</span></a><nav class="top"><a href="https://thefantasyforensics.com/players/">Rankings</a><a href="https://thefantasyforensics.com/risers-fallers/">Risers &amp; Fallers</a><a href="https://thefantasyforensics.com/">Trade Calculator</a></nav></header>
+
+<h1>Privacy Policy</h1>
+<h2>The short version</h2><p>Fantasy Forensics is a set of free fantasy football tools. We collect as little as we can: if you never create an account and never join the founding list, your saved leagues live only in your browser and nothing about them reaches us. We never sell your data, and we never collect passwords.</p><h2>What we collect</h2><p><strong>Account data.</strong> If you sign in with Google (through Firebase Authentication), we store your email address, your league identifiers — your Sleeper username and league IDs, or your ESPN league ID — your display preferences, and your Manager Score snapshots, so your saved leagues and settings follow you between devices. We never see or store your Google password.</p><p><strong>Founding list.</strong> If you join the founding list, we store your email address to hold your founding rate and to send the launch announcement and the weekly digest. Every email carries an unsubscribe link; unsubscribing stops the emails only, never the rate.</p><p><strong>League data.</strong> When you connect a Sleeper or ESPN league, your browser fetches that league's public data (rosters, standings, transactions) directly from Sleeper or ESPN to run the tools. Sleeper connects with your public username and ESPN with your league ID; neither platform shares a password with us, and we never ask for one.</p><p><strong>Problem reports.</strong> If you send a problem report, we receive the category, your description, the tool you were using, and your email if you choose to give one. Reports are used only to fix the problem and reply to you.</p><p><strong>Analytics.</strong> We use Google Analytics 4 to count overall usage in aggregate — which tools get opened, where visitors come from, and actions like connecting a league or sharing a card. Analytics cookies are off until you accept them in the cookie banner; see the <a href="/cookies/">Cookie Policy</a>. We run no advertising pixels and no cross-site ad tracking.</p><h2>Cookies and local storage</h2><p>The site uses browser local storage to keep you signed in, remember your leagues, preferences, and choices like your cookie consent. Clearing your browser data removes what is stored on your device. Details are in the <a href="/cookies/">Cookie Policy</a>.</p><h2>Services we use</h2><p>Google Firebase (sign-in and account storage), Google Analytics (aggregate usage counting, consent-based), Google Fonts (typefaces), Sleeper and ESPN (league data your browser fetches, plus player headshots and team logos served from their content networks). Each receives only what it needs to do its job — for example, loading a headshot tells that network your IP address, as loading any image does.</p><h2>Your rights and choices</h2><p>Remove any saved league with the &times; next to it, any time. To delete your account and everything stored with it, to remove your email from the founding list, or to ask what data we hold about you, email <a href="mailto:thefantasyforensics@gmail.com">thefantasyforensics@gmail.com</a> and we will handle it. Depending on where you live (for example the EU/UK under GDPR, or California under the CCPA/CPRA), you may have additional rights to access, correct, delete, or limit use of your personal data; email us and we will honor those requests. We do not sell personal data, so there is nothing to opt out of there.</p><h2>Children</h2><p>Fantasy Forensics is intended for users 13 and older. We do not knowingly collect data from children under 13; if you believe a child has provided data, email us and we will delete it.</p><h2>Changes and contact</h2><p>If this policy changes, the updated version will be posted here with a new date. Questions: <a href="mailto:thefantasyforensics@gmail.com">thefantasyforensics@gmail.com</a>. Last updated December 19, 2026.</p>
+<div class="cta"><strong>More policies</strong><br><a href="https://thefantasyforensics.com/terms/">Terms of Use</a> · <a href="https://thefantasyforensics.com/cookies/">Cookie Policy</a> · <a href="https://thefantasyforensics.com/refunds/">Refund Policy</a> · <a href="https://thefantasyforensics.com/accessibility/">Accessibility Statement</a> · <a href="https://thefantasyforensics.com/contact/">Contact</a></div>
+
+<footer>Fantasy Forensics — free dynasty and redraft tools: trade grades, power rankings and player values, all from our proprietary algorithm. <a href="https://thefantasyforensics.com/">Open the tools</a> · Values last updated December 15, 2026.</footer>
+</div>
+</body>
+</html>
