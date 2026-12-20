@@ -63,6 +63,8 @@ For your own roster in a connected league:
 - [Rookie Pick Values](https://thefantasyforensics.com/rookie-pick-values/): Dynasty rookie pick value chart — every future pick by year, round and projected tier (early, mid, late), with player equivalents and trading-up guidance.
 - [Dynasty Values Download](https://thefantasyforensics.com/dynasty-values-download/): The dynasty board as downloadable CSV — player values at https://thefantasyforensics.com/dynasty-values.csv and pick values at https://thefantasyforensics.com/pick-values.csv — with Google Sheets IMPORTDATA instructions so a sheet follows the board.
 
+- [Trade Grade Embed](https://thefantasyforensics.com/embed/): Embeddable trade-grade widget for blogs, league sites and forums — paste a prefilled trade link into the generator, copy the iframe snippet, and the card at https://thefantasyforensics.com/embed/trade/?t=<trade-encoding> grades the deal live on the current board, in the format the link carries.
+
 ## Insights
 
 - [Insights](https://thefantasyforensics.com/insights/): Dynasty analysis articles — value recaps, trade market movers, and strategy guides, including plain-English explainers of how the site scores trades.
@@ -99,6 +101,7 @@ The tools are free during launch, and the free tools need no account. Joining th
 - [Dynasty Values Download](https://thefantasyforensics.com/dynasty-values-download/)
 - [dynasty-values.csv](https://thefantasyforensics.com/dynasty-values.csv)
 - [pick-values.csv](https://thefantasyforensics.com/pick-values.csv)
+- [Trade Grade Embed](https://thefantasyforensics.com/embed/)
 - [Insights](https://thefantasyforensics.com/insights/)
 - [Dynasty Glossary](https://thefantasyforensics.com/dynasty-glossary/): Dynasty terms explained — superflex, TE premium, orphan teams, competitive windows, value adjustment, taxi squads, FAAB, draft capital, tier breaks, age curves, target share, air yards, WOPR, snap share, route participation, dynasty vs keeper vs redraft, startup and dispersal drafts, best ball, IDP, devy and Campus to Canton. Term pages follow https://thefantasyforensics.com/dynasty-glossary/<term>/.
 - [Fantasy Forensics vs KeepTradeCut](https://thefantasyforensics.com/fantasy-forensics-vs-keeptradecut/)

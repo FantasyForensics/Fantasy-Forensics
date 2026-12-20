@@ -40,7 +40,8 @@ window.ffFunnel = function (name, params) {
 try {
   var ffPath = location.pathname || '/';
   var ffType = ffPath.indexOf('/vs/') === 0 ? 'vs'
-    : ffPath.indexOf('/players/') === 0 ? 'player' : 'static';
+    : ffPath.indexOf('/players/') === 0 ? 'player'
+    : ffPath.indexOf('/embed/') === 0 ? 'embed' : 'static';
   var ffEntry = { entry_path: ffPath, page_type: ffType };
   var ffRef = '';
   try { ffRef = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) — same GA4 property + owner opt-out gate as the main site -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LN6ZHJN6C"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+/* Consent Mode (Dec 19, 2026): analytics cookies off until the visitor
+   accepts in the app banner (choice stored as ff_consent, same origin). */
+try { gtag('consent', 'default', {analytics_storage: localStorage.getItem('ff_consent') === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'}); } catch (e) {}
+window.__ffGaOwners = ['thefantasyforensics@gmail.com'];
+try {
+  var ffGaQ = new URLSearchParams(location.search);
+  if (ffGaQ.get('ff_ga') === 'off') localStorage.setItem('ff_ga_off', '1');
+  if (ffGaQ.get('ff_ga') === 'on') localStorage.removeItem('ff_ga_off');
+  for (var ffK = 0; ffK < localStorage.length; ffK++) {
+    var ffKey = localStorage.key(ffK) || '';
+    if (ffKey.indexOf('firebase:authUser:') === 0) {
+      var ffU = JSON.parse(localStorage.getItem(ffKey) || 'null');
+      if (ffU && ffU.email && window.__ffGaOwners.indexOf(String(ffU.email).toLowerCase()) >= 0) localStorage.setItem('ff_ga_off', '1');
+    }
+  }
+  window.__ffGaOff = localStorage.getItem('ff_ga_off') === '1';
+} catch (e) { window.__ffGaOff = false; }
+if (!window.__ffGaOff) {
+  gtag('js', new Date());
+  gtag('config', 'G-0LN6ZHJN6C');
+}
+/* Funnel analytics (Dec 19, 2026): same helper + consent/owner rules
+   as the app. Static pages report their entry shape and CSV download
+   clicks; params are page type / file basename only, no personal data. */
+window.ffFunnel = function (name, params) {
+  try {
+    if (window.__ffGaOff) return;
+    if (typeof gtag === 'function') gtag('event', name, params || {});
+  } catch (e) {}
+};
+try {
+  var ffPath = location.pathname || '/';
+  var ffType = ffPath.indexOf('/vs/') === 0 ? 'vs'
+    : ffPath.indexOf('/players/') === 0 ? 'player'
+    : ffPath.indexOf('/embed/') === 0 ? 'embed' : 'static';
+  var ffEntry = { entry_path: ffPath, page_type: ffType };
+  var ffRef = '';
+  try { ffRef = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ffRef && ffRef !== location.hostname) ffEntry.referrer_host = ffRef;
+  var ffUtm = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+    var v = ffUtm.get(k); if (v) ffEntry[k] = String(v).slice(0, 80);
+  });
+  window.ffFunnel('landing_view', ffEntry);
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target && e.target.closest ? e.target.closest('a[download], a[href$=".csv"]') : null;
+      if (!a) return;
+      var file = (a.getAttribute('href') || '').split('/').pop().split('?')[0];
+      if (file) window.ffFunnel('download_click', { file: file, page_type: ffType });
+    } catch (err) {}
+  });
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantasy Forensics Trade Grade</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://thefantasyforensics.com/favicon.png">
+<style>:root{--bg:#0b0f16;--card:#121826;--line:#22304a;--txt:#e8edf5;--dim:#9fb0c7;--acc:#a3e635;--amber:#ffb800;--red:#ff3b5c}*{box-sizing:border-box}body{margin:0;background:transparent;color:var(--txt);font:15px/1.45 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}#card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px 0;overflow:hidden}.head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.brand{font-weight:800;font-size:16px}.brand b{color:var(--acc)}.fmt{color:var(--dim);font-size:12.5px}h1{font-size:19px;line-height:1.3;margin:10px 0 12px}.diffbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--card)}.diffbar .da{background:var(--acc)}.diffbar .db{background:#3b82f6}.zone{font-size:13px;font-weight:700;margin:8px 0 4px}.zone.fair{color:var(--acc)}.zone.close{color:var(--amber)}.zone.lop{color:var(--red)}.sides{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}@media(max-width:460px){.sides{grid-template-columns:1fr}}.side{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.side-head{display:flex;justify-content:space-between;align-items:baseline;color:var(--dim);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:8px}.side-head strong{color:var(--txt);font-size:18px;letter-spacing:0}.side ul{list-style:none;margin:8px 0 0;padding:0}.side li{display:flex;justify-content:space-between;gap:10px;padding:5px 0}.who{display:flex;flex-direction:column}.nm{font-weight:600}.sub{color:var(--dim);font-size:12.5px}.val{font-variant-numeric:tabular-nums;font-weight:600}.adj{color:var(--dim);font-size:12.5px;margin-top:8px}.note{color:var(--dim);font-size:13px;margin:14px 0}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 -18px;padding:12px 18px;border-top:1px solid var(--line);background:#0e1420;color:var(--txt);text-decoration:none}.foot .cta{color:var(--acc);font-weight:700}.foot:hover .cta{text-decoration:underline}</style>
+</head>
+<body>
+<div id="card"><p class="note" style="margin:0 0 14px">Loading trade grade…</p></div>
+<script>
+(function () {
+  var BASE = "https://thefantasyforensics.com";
+  var DEFAULTS = { sf: true, ppr: 1.0, tep: 0.5, ptd: 4, passYds: 0.04 };
+  var LEAGUE_DEFAULT = { sf: true, ppr: 1.0, tep: 0.75, ptd: 6, passYds: 0.04 };
+  var PPR_MARKET = { RB: [[0, 1.006], [0.5, 0.999], [1, 1.0]],
+                     WR: [[0, 0.982], [0.5, 0.993], [1, 1.0]],
+                     TE: [[0, 0.977], [0.5, 0.975], [1, 1.0]] };
+  function pprFactor(pos, ppr) {
+    var pts = PPR_MARKET[pos];
+    if (!pts) return 1;
+    if (ppr <= 0) return pts[0][1];
+    if (ppr >= 1) return 1;
+    for (var i = 1; i < pts.length; i++) {
+      if (ppr <= pts[i][0]) {
+        var x0 = pts[i - 1][0], y0 = pts[i - 1][1], x1 = pts[i][0], y1 = pts[i][1];
+        return y0 + (y1 - y0) * (ppr - x0) / (x1 - x0);
+      }
+    }
+    return 1;
+  }
+  function posFactor(pos, s) {
+    if (pos === "QB") return 1.10 * (s.sf ? 1 : 0.514) * (1 + 0.0272727 * (s.ptd - 4)) * (1 + 4.0 * ((s.passYds != null ? s.passYds : 0.04) - 0.04));
+    if (pos === "TE") return (1 + 0.176 * s.tep) * pprFactor("TE", s.ppr);
+    if (pos === "WR") return pprFactor("WR", s.ppr);
+    if (pos === "RB") return pprFactor("RB", s.ppr);
+    return 1;
+  }
+  var SNAPSHOT_FACTOR = { TE: (1 + 0.2933333 * LEAGUE_DEFAULT.tep) * pprFactor("TE", LEAGUE_DEFAULT.ppr) };
+  function factorRatioAt(pos, s) {
+    return posFactor(pos, s) / (SNAPSHOT_FACTOR[pos] != null ? SNAPSHOT_FACTOR[pos] : posFactor(pos, LEAGUE_DEFAULT));
+  }
+  function pickScalar(table, s, year, round, tier) {
+    if (!s || s.sf || !table) return 1;
+    var y = table[year];
+    if (!y) {
+      var yrs = Object.keys(table).map(Number).filter(function (n) { return !isNaN(n); }).sort(function (a, b) { return a - b; });
+      if (!yrs.length) return 1;
+      var yy = Number(year), best = yrs[0];
+      if (!isNaN(yy)) yrs.forEach(function (k) {
+        var d = Math.abs(k - yy), bd = Math.abs(best - yy);
+        if (d < bd || (d === bd && k > best)) best = k;
+      });
+      y = table[best];
+    }
+    var rr = Math.min(4, Math.max(1, Number(round) || 1));
+    var r = y[rr] || y[4];
+    if (!r) return 1;
+    var ti = { Early: 0, Mid: 1, Late: 2 }[tier];
+    return ti == null ? 1 : r[ti];
+  }
+  function vaPhi(p, t, vaV) {
+    return p * (0.100 + 0.035 * Math.pow(p / vaV, 8)
+      + 0.132 * Math.pow(p / t, 1.3)
+      + 0.188 * Math.pow(p / (vaV + 2000), 1.28));
+  }
+  function vaPair(aValues, bValues, vaV) {
+    if (!aValues.length || !bValues.length) return [0, 0];
+    var aPriced = aValues.filter(function (v) { return v > 0; });
+    var bPriced = bValues.filter(function (v) { return v > 0; });
+    if (!aPriced.length || !bPriced.length) return [0, 0];
+    if (aPriced.length === 1 && bPriced.length === 1) return [0, 0];
+    var t = Math.max.apply(null, aValues.concat(bValues));
+    if (!(t > 0)) return [0, 0];
+    var gap = aValues.reduce(function (s, v) { return s + vaPhi(v, t, vaV); }, 0)
+            - bValues.reduce(function (s, v) { return s + vaPhi(v, t, vaV); }, 0);
+    if (gap === 0) return [0, 0];
+    var lead = gap > 0 ? aValues : bValues;
+    var trail = gap > 0 ? bValues : aValues;
+    var g = Math.abs(gap);
+    var leadSum = lead.reduce(function (s, v) { return s + v; }, 0);
+    var trailSum = trail.reduce(function (s, v) { return s + v; }, 0);
+    var lo = 0, hi = 30000;
+    for (var i = 0; i < 26; i++) {
+      var m = (lo + hi) / 2;
+      if (vaPhi(m, t, vaV) < g) lo = m; else hi = m;
+    }
+    var x = (lo + hi) / 2;
+    var adjLead = Math.max(leadSum, trailSum + x);
+    var dLead = adjLead - leadSum;
+    var dTrail = (adjLead - x) - trailSum;
+    var solved = gap > 0 ? [dLead, dTrail] : [dTrail, dLead];
+    function extraShare(vals) {
+      var priced = vals.filter(function (v) { return v > 0; });
+      if (priced.length < 2) return 0;
+      var tot = priced.reduce(function (s, v) { return s + v; }, 0);
+      return tot > 0 ? (tot - Math.max.apply(null, priced)) / tot : 0;
+    }
+    return [solved[0] * extraShare(bValues), solved[1] * extraShare(aValues)];
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function postHeight() {
+    try {
+      var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+      if (window.parent && window.parent !== window)
+        window.parent.postMessage({ type: "ff-embed-height", height: h }, "*");
+    } catch (e) {}
+  }
+  function tradeEncoding() {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("t");
+    if (t) return t;
+    var m = /(?:^#|[#&])trade=([^&]+)/.exec(location.hash || "");
+    if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+    return "";
+  }
+  function parseSettings(seg) {
+    var parts = String(seg).split("_");
+    if (parts.length !== 5 || parts.some(function (p) { return p === ""; })) return null;
+    var nums = parts.map(Number);
+    if (nums.some(function (v) { return !isFinite(v); })) return null;
+    if (nums[0] !== 0 && nums[0] !== 1) return null;
+    if (nums[1] < 0 || nums[1] > 1 || nums[2] < 0 || nums[2] > 1.5) return null;
+    if (nums[3] < 4 || nums[3] > 6 || nums[4] < 0 || nums[4] > 0.1) return null;
+    return { sf: nums[0] === 1, ppr: nums[1], tep: nums[2], ptd: nums[3], passYds: nums[4] };
+  }
+  function formatLine(s) {
+    var ppr = s.ppr === 1 ? "Full PPR" : s.ppr === 0.5 ? "Half PPR" : s.ppr === 0 ? "Standard" : s.ppr + " PPR";
+    var bits = ["Dynasty", s.sf ? "Superflex" : "1QB", ppr];
+    if (s.tep > 0) bits.push("TE +" + s.tep);
+    bits.push(s.ptd + "-pt pass TD");
+    return bits.join(" · ");
+  }
+  function calcUrl(enc) {
+    return BASE + "/?utm_source=embed&utm_medium=widget&utm_campaign=trade_grade#trade=" + enc;
+  }
+  function shell(inner, enc) {
+    return inner +
+      '<a class="foot" href="' + esc(calcUrl(enc)) + '" target="_blank" rel="noopener">' +
+      '<span class="brand">Fantasy <b>Forensics</b></span>' +
+      '<span class="cta">Grade your trade free &rarr;</span></a>';
+  }
+  function notice(title, text, enc) {
+    document.getElementById("card").innerHTML = shell(
+      '<div class="head"><span class="brand">Fantasy <b>Forensics</b></span>' +
+      '<span class="fmt">Trade grade</span></div>' +
+      '<h1>' + esc(title) + "</h1><p class=\"note\">" + esc(text) + "</p>", enc);
+    postHeight();
+  }
+  function render(data, enc) {
+    var parts = enc.split("~");
+    var redraft = parts.indexOf("r") >= 0;
+    var fPart = null;
+    parts.forEach(function (p) { if (p.indexOf("f=") === 0) fPart = p; });
+    var sideStrs = parts.filter(function (p) { return p !== "r" && p.indexOf("f=") !== 0; });
+    if (sideStrs.length !== 2) {
+      notice("No trade loaded", "This embed needs a trade link. Build one in the Trade Calculator, then paste the link into the embed generator.", enc);
+      return;
+    }
+    if (redraft) {
+      notice("Redraft grade", "This link carries a redraft trade. Redraft grades are priced rest-of-season in the calculator — open it there for the verdict.", enc);
+      return;
+    }
+    var settings = (fPart && parseSettings(fPart.slice(2))) || DEFAULTS;
+    var tierNames = { E: "Early", M: "Mid", L: "Late" };
+    var roundNames = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" };
+    function parseSide(str) {
+      var i = str.indexOf(":");
+      var toks = (i >= 0 ? str.slice(i + 1) : str).split(",").filter(Boolean).slice(0, 14);
+      var seen = {}, assets = [];
+      toks.forEach(function (t) {
+        if (seen[t]) return;
+        seen[t] = 1;
+        var pm = /^pk(\d{4})-([1-4])-([EML])(?:@.*)?$/.exec(t);
+        if (pm) {
+          var key = pm[1] + "-" + pm[2] + "-" + pm[3];
+          var base = data.picks[key];
+          if (base == null) return;
+          var tier = tierNames[pm[3]];
+          assets.push({
+            label: pm[1] + " " + roundNames[pm[2]] + " (" + tier + ")",
+            sub: "Draft pick",
+            value: Math.round(base * pickScalar(data.pick1qb, settings, Number(pm[1]), Number(pm[2]), tier))
+          });
+        } else if (/^\d+$/.test(t)) {
+          var p = data.players[t];
+          if (!p) return;
+          assets.push({
+            id: t, label: p[0], sub: p[1] + " · " + p[2],
+            value: Math.round(p[3] * factorRatioAt(p[1], settings))
+          });
+        }
+      });
+      return assets;
+    }
+    var sideA = parseSide(sideStrs[0]);
+    var sideB = parseSide(sideStrs[1]);
+    var aIds = {};
+    sideA.forEach(function (a) { if (a.id) aIds[a.id] = 1; });
+    sideB = sideB.filter(function (a) { return !a.id || !aIds[a.id]; });
+    if (!sideA.length || !sideB.length) {
+      notice("Trade unavailable", "One side of this trade could not be priced from the current board. Open it in the Trade Calculator to rebuild it.", enc);
+      return;
+    }
+    var valsA = sideA.map(function (a) { return a.value; });
+    var valsB = sideB.map(function (a) { return a.value; });
+    var adj = vaPair(valsA, valsB, data.vaV);
+    var rawA = valsA.reduce(function (s, v) { return s + v; }, 0);
+    var rawB = valsB.reduce(function (s, v) { return s + v; }, 0);
+    var totA = Math.round(rawA + adj[0]);
+    var totB = Math.round(rawB + adj[1]);
+    var diff = Math.abs(totA - totB);
+    var pct = diff / Math.max(totA, totB, 1);
+    var favored = totA > totB ? "Side B" : "Side A";
+    var headline, zone, zoneCls;
+    if (pct <= 0.05) { headline = "Fair trade — values are within 5%"; zone = "Fair — within 5%"; zoneCls = "fair"; }
+    else if (pct <= 0.10) { headline = "Close — slight edge to " + favored + " (receives " + fmt(diff) + " more)"; zone = "Close — 5-10% off"; zoneCls = "close"; }
+    else { headline = "Lopsided — favors " + favored + " by " + fmt(diff) + " value"; zone = "Lopsided — over 10% off"; zoneCls = "lop"; }
+    var shareA = totA + totB ? Math.round(100 * totA / (totA + totB)) : 50;
+    function sideHtml(name, assets, total, adjAmt) {
+      var rows = assets.map(function (a) {
+        return '<li><span class="who"><span class="nm">' + esc(a.label) + '</span>' +
+          '<span class="sub">' + esc(a.sub) + "</span></span>" +
+          '<span class="val">' + fmt(a.value) + "</span></li>";
+      }).join("");
+      var adjLine = adjAmt >= 0.5
+        ? '<div class="adj">includes value adjustment +' + fmt(adjAmt) + "</div>" : "";
+      return '<section class="side"><div class="side-head"><span>' + name +
+        ' gives</span><strong>' + fmt(total) + "</strong></div><ul>" + rows +
+        "</ul>" + adjLine + "</section>";
+    }
+    var html =
+      '<div class="head"><span class="brand">Fantasy <b>Forensics</b></span>' +
+      '<span class="fmt">' + esc(formatLine(settings)) + "</span></div>" +
+      "<h1>" + esc(headline) + "</h1>" +
+      '<div class="diffbar"><div class="da" style="width:' + shareA + '%"></div>' +
+      '<div class="db" style="width:' + (100 - shareA) + '%"></div></div>' +
+      '<div class="zone ' + zoneCls + '">' + esc(zone) + "</div>" +
+      '<div class="sides">' + sideHtml("Side A", sideA, totA, adj[0]) +
+      sideHtml("Side B", sideB, totB, adj[1]) + "</div>" +
+      '<p class="note">Totals include the value adjustment, so production ' +
+      "concentrated in fewer, better players is judged fairly against a " +
+      "larger package. Values as of " + esc(data.snapshot) + ".</p>";
+    document.getElementById("card").innerHTML = shell(html, enc);
+    postHeight();
+  }
+  var enc = tradeEncoding();
+  if (!enc) {
+    notice("No trade loaded", "This embed needs a trade link. Build one in the Trade Calculator, then paste the link into the embed generator.", "");
+    return;
+  }
+  fetch("../values.json", { credentials: "omit" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) { render(data, enc); })
+    .catch(function () {
+      notice("Grade unavailable", "The current values could not be loaded. Open this trade in the Trade Calculator for the verdict.", enc);
+    });
+  window.addEventListener("resize", postHeight);
+})();
+</script>
+</body>
+</html>
