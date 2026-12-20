@@ -4461,7 +4461,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
           <div id="wtw-out"></div>
         </div>
         <h2 class="block-title">Power Rankings</h2>
-        <div class="share-row"><button type="button" class="share-btn" id="share-power">Share rankings to your league chat</button></div>
+        <div class="share-row"><button type="button" class="share-btn" id="share-power">Share rankings to your league chat</button> <button type="button" class="share-btn" id="share-recap" hidden>Share season recap to your league chat</button></div>
         <div id="power-list"></div>
         <details class="how-box">
           <summary>How this works</summary>
@@ -21744,6 +21744,154 @@ window.REAL_TRADES = {"meta":{"source":"Sleeper public API (api.sleeper.app/v1)"
 
       const spBtn = document.getElementById("share-power");
       if (spBtn) spBtn.addEventListener("click", () => window.sharePowerImage());
+
+      /* ================= Season recap share card =================
+         One card for the connected league's own team: record,
+         points, standing, Manager Score, franchise rank and
+         archetype (dynasty), title odds while the season runs,
+         top player by value, and playoff status read from
+         Sleeper's live winners/losers brackets (the same feed
+         the Season tab bracket renders). Every number is read
+         from state the app already shows — nothing recomputed
+         beyond standings/PF ranks (wins, then points for).
+         Best-trade is deliberately absent: the real-trades feed
+         covers public leagues, so no trade can be attributed to
+         this league honestly. ESPN leagues get the same card
+         minus bracket status (ESPN bracket state is not in the
+         app). Guest and spectator leagues never see the button:
+         there is no "your team" to recap. */
+      function recapTeam() {
+        try {
+          if (window.GUEST_MODE || window.CURRENT_LEAGUE !== "conn" || !window.CONN_LEAGUE) return null;
+          const teams = (typeof DATA !== "undefined" && DATA.teams) || [];
+          return teams.find(t => t.isUser) || null;
+        } catch (e) { return null; }
+      }
+      function recapWins(t) { const m = /^(\d+)-(\d+)(?:-(\d+))?$/.exec(t.record || ""); return m ? Number(m[1]) : 0; }
+      /* Playoff status from Sleeper bracket rows. Returns
+         { status, finished } or null when the bracket carries
+         no teams yet (regular season). */
+      function recapBracketStatus(winners, losers, rid) {
+        const W = Array.isArray(winners) ? winners : [], L = Array.isArray(losers) ? losers : [];
+        const hasTeams = W.concat(L).some(m => m && (m.t1 != null || m.t2 != null));
+        if (!hasTeams) return null;
+        const champM = W.filter(m => m && m.p === 1)[0] || null;
+        const finished = !!(champM && champM.w != null);
+        const inW = W.filter(m => m && (m.t1 === rid || m.t2 === rid));
+        const inL = L.filter(m => m && (m.t1 === rid || m.t2 === rid));
+        if (champM && champM.w === rid) return { status: "League champion", finished: true };
+        if (champM && (champM.t1 === rid || champM.t2 === rid))
+          return { status: finished ? "Runner-up" : "In the championship game", finished };
+        if (inW.length) {
+          const lost = inW.filter(m => m.w != null && m.w !== rid);
+          if (!lost.length) return { status: "In the playoffs — still alive", finished };
+          const deepest = Math.max.apply(null, inW.map(m => m.r || 1));
+          const maxRound = Math.max.apply(null, W.map(m => m.r || 1));
+          const roundName = deepest >= maxRound ? "the final" : deepest === maxRound - 1 ? "the semifinal" : "the quarterfinal";
+          return { status: "Playoff team — out in " + roundName, finished };
+        }
+        if (inL.length) return { status: finished ? "Missed the playoffs" : "In the consolation bracket", finished };
+        return { status: finished ? "Missed the playoffs" : "Outside the playoff bracket", finished };
+      }
+      /* Assemble the card data. bracket = { winners, losers } or
+         null (ESPN / fetch failed / not fetched). Exposed for
+         the verification probe. */
+      window.__ffRecapData = function (bracket) {
+        const me = recapTeam();
+        if (!me) return null;
+        const C = window.CONN_LEAGUE;
+        const rd = typeof VALMODE !== "undefined" && VALMODE === "redraft";
+        const teams = DATA.teams;
+        const byStanding = teams.slice().sort((a, b) => recapWins(b) - recapWins(a) || (b.pf || 0) - (a.pf || 0));
+        const byPf = teams.slice().sort((a, b) => (b.pf || 0) - (a.pf || 0));
+        let ms = null;
+        try {
+          const key = (typeof connLeagueKey === "string" && connLeagueKey) ? connLeagueKey : null;
+          ms = (key && typeof window.__ffMSLeagueEntry === "function") ? window.__ffMSLeagueEntry(key) : null;
+        } catch (e) { /* MS state not ready — card omits the row */ }
+        let top = null;
+        try {
+          (me.playerIds || []).forEach(id => {
+            const pl = typeof PBY !== "undefined" ? PBY[id] : null;
+            if (!pl || pl.unpriced) return;
+            const v = typeof dispVal === "function" ? dispVal(pl) : pl.value;
+            if (typeof v === "number" && (!top || v > top.value)) top = { name: pl.name, pos: pl.pos, value: v };
+          });
+        } catch (e) { /* top player omitted */ }
+        const bs = bracket ? recapBracketStatus(bracket.winners, bracket.losers, me.rid) : null;
+        return {
+          team: me.name, league: (C.league && C.league.name) || DATA.league.name || "Your league",
+          season: (C.league && C.league.season) || DATA.league.season || "",
+          week: DATA.league.week, redraft: rd, platform: C.platform || "sleeper",
+          record: me.record, pf: me.pf,
+          standing: byStanding.indexOf(me) + 1, pfRank: byPf.indexOf(me) + 1, teams: teams.length,
+          ms, frRank: rd ? null : (me.frRank != null ? me.frRank : null),
+          arch: rd ? null : ((me.frTag && typeof archTag === "function") ? archTag(me.frTag)
+            : (me.arch && typeof archTag === "function") ? archTag(me.arch) : null),
+          cpScore: me.cpScore != null ? me.cpScore : null,
+          top, status: bs ? bs.status : null, finished: bs ? bs.finished : false,
+        };
+      };
+      window.shareSeasonRecapImage = async function () {
+        const me = recapTeam();
+        if (!me) return;
+        let bracket = null;
+        const C = window.CONN_LEAGUE;
+        if ((C.platform || "sleeper") === "sleeper" && C.leagueId != null) {
+          try {
+            const base = "https://api.sleeper.app/v1/league/" + encodeURIComponent(C.leagueId);
+            const get = u => fetch(u).then(r => r.ok ? r.json() : []);
+            const res = await Promise.all([get(base + "/winners_bracket"), get(base + "/losers_bracket")]);
+            bracket = { winners: res[0], losers: res[1] };
+          } catch (e) { bracket = null; /* card still renders without bracket status */ }
+        }
+        const d = window.__ffRecapData(bracket);
+        if (!d) return;
+        window.__ffLastRecap = d;
+        const rows = [];
+        rows.push(["Record", d.record]);
+        rows.push(["Points for", d.pf.toLocaleString("en-US") + "  ·  #" + d.pfRank + " of " + d.teams]);
+        rows.push(["League standing", "#" + d.standing + " of " + d.teams]);
+        if (d.ms) rows.push(["Manager Score", String(d.ms.score) + (d.ms.provisional ? "  ·  provisional" : "")]);
+        if (d.frRank != null) rows.push(["Franchise Value", "#" + d.frRank + " of " + d.teams]);
+        if (d.arch) rows.push(["Franchise tag", d.arch]);
+        if (!d.finished && d.cpScore != null) rows.push(["Title odds", d.cpScore.toFixed(1) + "%"]);
+        if (d.top) rows.push(["Top player", d.top.name + " (" + d.top.pos + ")  ·  " + fmt(d.top.value)]);
+        const W = 1080, rowH = 84, rowsTop = 470;
+        const H = rowsTop + rows.length * rowH + 190;
+        const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const ctx = cv.getContext("2d");
+        shChrome(ctx, W, H, "FANTASY FORENSICS · SEASON RECAP",
+          d.finished ? "Season Recap" : "Season So Far",
+          d.league + (d.season ? " · " + d.season + " season" : "") + (d.redraft ? " · redraft" : ""));
+        ctx.fillStyle = SH.ink; ctx.font = shFont(700, 56);
+        let nm = d.team; while (ctx.measureText(nm).width > W - 112 && nm.length > 4) nm = nm.slice(0, -2);
+        ctx.fillText(nm, 56, 262);
+        ctx.fillStyle = SH.lime; ctx.font = shFont(700, 36);
+        ctx.fillText(d.status || (d.record + " through Week " + d.week), 56, 326);
+        ctx.fillStyle = SH.ink2; ctx.font = shFont(500, 27);
+        ctx.fillText(d.status ? d.record + " · " + d.pf.toLocaleString("en-US") + " points for" : "Your season at a glance", 56, 376);
+        rows.forEach((r, i) => {
+          const y = rowsTop + i * rowH;
+          ctx.fillStyle = i % 2 ? SH.panel : SH.panel2;
+          ctx.beginPath(); ctx.roundRect(40, y, W - 80, rowH - 12, 14); ctx.fill();
+          ctx.fillStyle = SH.ink3; ctx.font = shFont(600, 24);
+          ctx.fillText(r[0].toUpperCase(), 72, y + 47);
+          ctx.fillStyle = SH.ink; ctx.font = shFont(700, 32); ctx.textAlign = "right";
+          let v = r[1]; while (ctx.measureText(v).width > 560 && v.length > 4) v = v.slice(0, -2);
+          ctx.fillText(v, W - 72, y + 49); ctx.textAlign = "left";
+        });
+        shDeliver(cv, "fantasy-forensics-season_recap.png");
+      };
+      const recapBtn = document.getElementById("share-recap");
+      function recapBtnSync() { if (recapBtn) recapBtn.hidden = !recapTeam(); }
+      if (recapBtn) recapBtn.addEventListener("click", () => window.shareSeasonRecapImage());
+      window.addEventListener("modechange", recapBtnSync);
+      /* Connect/switch/disconnect settle through refresh cycles
+         with no single event; a light poll keeps the button's
+         visibility honest without touching render paths. */
+      setInterval(recapBtnSync, 1500);
+      recapBtnSync();
     </script>
     <script>
       "use strict";
@@ -31520,6 +31668,14 @@ window.MS_FROZEN_ROS = {"10214":{"rec":0.793,"rec_td":0.07,"rec_yds":6.943},"102
         ctx.fillText("Every league graded against its own teams.", 56, rowsEnd + 62);
         shDeliver(cv, "fantasy-forensics-manager-score.png");
       } catch (e) {}
+    };
+    /* Season recap card reads the focused league's score through
+       this accessor — MS state itself stays scoped to this block. */
+    window.__ffMSLeagueEntry = function (key) {
+      try {
+        const e = key ? MS.leagues[key] : null;
+        return e && typeof e.score === "number" ? { score: e.score, provisional: !!e.provisional } : null;
+      } catch (err) { return null; }
     };
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
