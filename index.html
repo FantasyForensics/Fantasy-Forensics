@@ -7261,11 +7261,11 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
          script blocks (e.g. the Teams spotlight) can use them too. */
       window.hsImg = function hsImg(p, cls) {
         if (!p || !p.id) return "";
-        return `<img class="phs${cls ? " " + cls : ""}" src="https://sleepercdn.com/content/nfl/players/${p.id}.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
+        return `<img class="phs${cls ? " " + cls : ""}" src="https://sleepercdn.com/content/nfl/players/${esc(p.id)}.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
       };
       window.logoImg = function logoImg(abbr) {
         if (!abbr) return "";
-        return `<img class="tlogo" src="https://sleepercdn.com/images/team_logos/nfl/${String(abbr).toLowerCase()}.png" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
+        return `<img class="tlogo" src="https://sleepercdn.com/images/team_logos/nfl/${esc(String(abbr).toLowerCase())}.png" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
       };
       const TBY = {};
       DATA.teams.forEach(t => { TBY[t.rid] = t; });
@@ -14071,7 +14071,7 @@ ${rdP ? "" : `
       const insHomeTitle = document.title;
       const insMetaDesc = document.querySelector('meta[name="description"]');
       const insHomeDesc = insMetaDesc ? insMetaDesc.getAttribute("content") : "";
-      const iEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const iEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       const CYAN_TYPES = { "Trade Market": 1, "Pick Ladder": 1, "Strategy": 1 };
       const readMins = a => {
         const words = a.body.reduce((n, b) => n + (b.p ? b.p.replace(/<[^>]+>/g, " ").split(/\s+/).length : 0), 0);
