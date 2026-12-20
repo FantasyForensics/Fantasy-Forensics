@@ -139,6 +139,13 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" /><link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
+    <!-- PWA installability (Dec 19, 2026) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0a0a1a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Fantasy Forensics" />
     <title>Fantasy Forensics — Fantasy Football Trade Analyzer &amp; League Analyzer</title>
     <meta name="description" content="The one-stop shop for dynasty fantasy football: trade calculator, player values, season projections, lineup optimizer, and draft room. Free." />
     <!-- Open Graph -->
@@ -32680,5 +32687,276 @@ window.MS_FROZEN_ROS = {"10214":{"rec":0.793,"rec_td":0.07,"rec_yds":6.943},"102
         else build();
       })();
     </script>
+
+<!-- PWA install prompt + service worker (Eric, Dec 19, 2026).
+     Subtle, dismissible toast shown only after value is delivered
+     (league connected or a trade graded), never stacked with the
+     cookie banner or share prompt, frequency-capped in localStorage.
+     Defensive JS: an install-prompt bug can never break the app. -->
+<style>
+  .ffpwa {
+    position: fixed; z-index: 230; right: 18px; bottom: 18px;
+    width: min(380px, calc(100vw - 24px)); box-sizing: border-box;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 12px 12px 16px; border-radius: 16px;
+    background: rgba(16, 15, 38, .94); color: var(--ink);
+    border: 1px solid rgba(198, 255, 0, .35);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 24px rgba(198, 255, 0, .10);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    font-family: inherit; opacity: 0; transform: translateY(14px);
+    transition: opacity .26s ease, transform .32s cubic-bezier(.2, 1.2, .35, 1);
+    pointer-events: none;
+  }
+  .ffpwa.ffpwa-in { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .ffpwa-txt { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .ffpwa-go {
+    flex: none; min-height: 44px; padding: 9px 16px; border-radius: 999px;
+    border: 1px solid var(--accent); background: var(--accent); color: #0a0a1a;
+    font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .ffpwa-go:hover { box-shadow: 0 0 16px rgba(198, 255, 0, .40); }
+  .ffpwa-x {
+    flex: none; width: 44px; height: 44px; margin: -6px -6px -6px 0;
+    border: 0; border-radius: 999px; background: transparent;
+    color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .ffpwa-x:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
+  .ffpwa-go:focus-visible, .ffpwa-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 640px) {
+    /* Sit above the fixed phone bottom bar (~66px + safe area). */
+    .ffpwa { left: 12px; right: 12px; width: auto; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ffpwa { transition: none !important; transform: none; }
+  }
+</style>
+<script>
+  /* PWA (Dec 19, 2026). Caps: once per session, 30-day snooze after
+     a dismissal, permanent stop after install or 2 dismissals.
+     Consent banner wins, then the share prompt; this toast only
+     shows when neither is on screen. */
+  (function () {
+    "use strict";
+    var LS_KEY = "ff_pwa_prompt_v1";
+    var SS_KEY = "ff_pwa_prompt_session";
+    var SNOOZE = 30 * 24 * 60 * 60 * 1000;
+    var deferred = null, toast = null, toastType = null;
+    var valueSeen = false, showTimer = 0, retries = 0;
+
+    function safe(fn) { try { return fn(); } catch (e) { return undefined; } }
+    function state() {
+      var s = safe(function () { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); });
+      if (!s || typeof s !== "object") s = {};
+      if (typeof s.dismissals !== "number") s.dismissals = 0;
+      return s;
+    }
+    function save(s) { safe(function () { localStorage.setItem(LS_KEY, JSON.stringify(s)); }); }
+    function ga(name, type) {
+      safe(function () {
+        if (typeof window.ffFunnel === "function") window.ffFunnel(name, { prompt_type: type });
+      });
+    }
+    function standalone() {
+      return safe(function () {
+        return window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+      }) === true;
+    }
+    function iosSafari() {
+      return safe(function () {
+        var ua = navigator.userAgent || "";
+        var ios = /iPhone|iPad|iPod/.test(ua) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        return ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+      }) === true;
+    }
+    function eligible() {
+      var s = state();
+      if (s.installed || s.dismissals >= 2) return false;
+      if (standalone()) return false;
+      if (s.snoozeUntil && Date.now() < s.snoozeUntil) return false;
+      if (safe(function () { return sessionStorage.getItem(SS_KEY); })) return false;
+      if (toast) return false;
+      return true;
+    }
+    function busy() {
+      if (window.__ffConsentVisible) return true;
+      if (document.hidden) return true;
+      if (document.querySelector(".ffsp")) return true; /* share prompt on screen */
+      var ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || "")) return true;
+      if (ae && ae.isContentEditable) return true;
+      var overlays = document.querySelectorAll(".slp-overlay, .share-modal, #story-modal");
+      for (var i = 0; i < overlays.length; i++) {
+        var o = overlays[i];
+        if (!o.hidden && o.getClientRects().length) return true;
+      }
+      return false;
+    }
+    function hide(countDismissal) {
+      if (!toast) return;
+      var t = toast, type = toastType;
+      toast = null; toastType = null;
+      t.classList.remove("ffpwa-in");
+      setTimeout(function () { safe(function () { t.remove(); }); }, 320);
+      if (countDismissal) {
+        var s = state();
+        s.dismissals += 1;
+        s.snoozeUntil = Date.now() + SNOOZE;
+        save(s);
+        ga("pwa_prompt_dismissed", type);
+      }
+    }
+    function show(type) {
+      if (!eligible() || busy() || !valueSeen) return false;
+      if (type === "install" && !deferred) return false;
+      safe(function () { sessionStorage.setItem(SS_KEY, type); });
+      var text = type === "install"
+        ? "Install Fantasy Forensics for one-tap access to your league"
+        : "Add Fantasy Forensics to your Home Screen: tap Share, then \u201CAdd to Home Screen\u201D";
+      toast = document.createElement("div");
+      toast.className = "ffpwa";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-label", text);
+      var txt = document.createElement("span");
+      txt.className = "ffpwa-txt"; txt.textContent = text;
+      toast.appendChild(txt);
+      if (type === "install") {
+        var go = document.createElement("button");
+        go.type = "button"; go.className = "ffpwa-go"; go.textContent = "Install";
+        go.setAttribute("aria-label", "Install Fantasy Forensics");
+        go.addEventListener("click", function () {
+          ga("pwa_prompt_clicked", type);
+          var promptEvent = deferred;
+          deferred = null;
+          hide(false);
+          safe(function () {
+            promptEvent.prompt();
+            if (promptEvent.userChoice) {
+              promptEvent.userChoice.then(function (choice) {
+                if (choice && choice.outcome !== "accepted") {
+                  var s = state();
+                  s.dismissals += 1;
+                  s.snoozeUntil = Date.now() + SNOOZE;
+                  save(s);
+                }
+              }).catch(function () { /* choice unavailable */ });
+            }
+          });
+        });
+        toast.appendChild(go);
+      }
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "ffpwa-x"; x.textContent = "\u00D7";
+      x.setAttribute("aria-label", "Dismiss install prompt");
+      x.addEventListener("click", function () { hide(true); });
+      toast.appendChild(x);
+      document.body.appendChild(toast);
+      toastType = type;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { if (toast) toast.classList.add("ffpwa-in"); });
+      });
+      ga("pwa_prompt_shown", type);
+      /* Quiet auto-expire: not a dismissal, just gets out of the way. */
+      setTimeout(function () { hide(false); }, 20000);
+      return true;
+    }
+    function maybeShow() {
+      if (!valueSeen || !eligible()) return;
+      var type = deferred ? "install" : (iosSafari() ? "ios_hint" : null);
+      if (!type) return;
+      clearTimeout(showTimer);
+      showTimer = setTimeout(function () {
+        safe(function () {
+          if (show(type)) { retries = 0; return; }
+          /* Consent/share prompt may be up — retry a few times, then
+             leave it for a later session rather than nagging. */
+          if (eligible() && retries < 6) { retries += 1; maybeShow(); }
+        });
+      }, retries ? 8000 : 5000);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && toast) hide(true);
+    }, true);
+
+    /* Value delivered = a league connected or a trade graded. The
+       funnel helper already fires for both; wrap it (preserving the
+       original) instead of adding new observers. */
+    safe(function () {
+      var orig = window.ffFunnel;
+      if (typeof orig !== "function" || orig.__ffPwaWrapped) return;
+      var wrapped = function (name, params) {
+        var out = orig(name, params);
+        safe(function () {
+          if (name === "connect_completed" || name === "calculator_trade_graded") {
+            valueSeen = true;
+            maybeShow();
+          }
+        });
+        return out;
+      };
+      wrapped.__ffPwaWrapped = true;
+      window.ffFunnel = wrapped;
+    });
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      safe(function () { e.preventDefault(); });
+      deferred = e;
+      maybeShow();
+    });
+    window.addEventListener("appinstalled", function () {
+      var s = state(); s.installed = true; save(s);
+      ga("pwa_installed", toastType || "install");
+      hide(false);
+    });
+
+    /* Offline note: honest, tiny, auto-clears when back online. */
+    var offlineToast = null;
+    function setOffline(off) {
+      safe(function () {
+        if (off && !offlineToast) {
+          offlineToast = document.createElement("div");
+          offlineToast.className = "ffpwa ffpwa-in";
+          offlineToast.setAttribute("role", "status");
+          var txt = document.createElement("span");
+          txt.className = "ffpwa-txt";
+          txt.textContent = "You\u2019re offline \u2014 showing the last saved copy. Live league data needs a connection.";
+          offlineToast.appendChild(txt);
+          document.body.appendChild(offlineToast);
+        } else if (!off && offlineToast) {
+          var t = offlineToast; offlineToast = null;
+          t.classList.remove("ffpwa-in");
+          setTimeout(function () { safe(function () { t.remove(); }); }, 320);
+        }
+      });
+    }
+    window.addEventListener("offline", function () { setOffline(true); });
+    window.addEventListener("online", function () { setOffline(false); });
+    if (navigator.onLine === false) setOffline(true);
+
+    /* Service worker: https only, after load, never blocks first
+       paint. file:// and local probes are untouched. */
+    safe(function () {
+      if (location.protocol !== "https:") return;
+      if (!("serviceWorker" in navigator)) return;
+      window.addEventListener("load", function () {
+        safe(function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () { /* no SW, site still works */ });
+        });
+      });
+    });
+
+    /* Test hooks (probe only; harmless in production). */
+    window.__ffPwa = {
+      state: state,
+      eligible: eligible,
+      showing: function () { return toastType; },
+      _value: function () { valueSeen = true; },
+      _show: show,
+      _hide: hide,
+      _setDeferred: function (e) { deferred = e; }
+    };
+  })();
+</script>
 </body>
 </html>
