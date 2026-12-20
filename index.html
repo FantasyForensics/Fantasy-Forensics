@@ -57,6 +57,10 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      /* Consent Mode (Dec 19, 2026): analytics cookies off until the
+         visitor accepts in the cookie banner (ff_consent). Ad storage
+         always denied — the site runs no ads. */
+      try { gtag('consent', 'default', { analytics_storage: localStorage.getItem('ff_consent') === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }); } catch (e) {}
       /* Owner self-traffic opt-out (Oct 30; hardened Nov 2, 2026): the
          owner's own testing must never reach GA. Layers: ?ff_ga=off/on
          manual override; a persisted Firebase sign-in under an owner
@@ -513,6 +517,38 @@
         font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
       }
       .ff-foot-link:hover { color: var(--ink); }
+      .wl-consent { font-size: 12px; color: var(--ink-3); margin: 6px 0 0; line-height: 1.45; }
+      .wl-consent a { color: var(--ink-2); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      /* Cookie consent banner (Dec 19, 2026) */
+      .ff-consent {
+        position: fixed; z-index: 260; left: 18px; right: 18px; bottom: 18px;
+        max-width: 560px; margin: 0 auto; box-sizing: border-box;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+        padding: 14px 16px; border-radius: 16px;
+        background: rgba(16, 15, 38, .96); color: var(--ink);
+        border: 1px solid rgba(198, 255, 0, .35);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+        font-size: 14px; line-height: 1.45;
+        opacity: 0; transform: translateY(14px);
+        transition: opacity .26s ease, transform .32s cubic-bezier(.2, 1.2, .35, 1);
+      }
+      .ff-consent.ff-consent-in { opacity: 1; transform: translateY(0); }
+      .ff-consent p { flex: 1 1 240px; margin: 0; }
+      .ff-consent a { color: var(--cyan); }
+      .ff-consent-btns { display: flex; gap: 8px; flex: none; }
+      .ff-consent button {
+        min-height: 44px; padding: 9px 18px; border-radius: 999px;
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        border: 1px solid var(--accent); background: var(--accent); color: #0a0a1a;
+      }
+      .ff-consent button.ff-consent-decline { background: transparent; color: var(--ink); border-color: rgba(255,255,255,.35); }
+      @media (max-width: 768px) {
+        .ff-consent { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ff-consent { transition: none; transform: none; }
+      }
 
       /* ---------- Report a problem dialog (2026-11-07) ---------- */
       #ff-bug-overlay select, #ff-bug-overlay textarea, #ff-bug-overlay input {
@@ -4230,6 +4266,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
             <button type="submit">Join the list</button>
           </form>
           <p class="wl-msg" role="status" aria-live="polite"></p>
+          <p class="wl-consent">Joining adds your email to the founding list for the launch announcement and weekly digest. Unsubscribe anytime; we never sell your email. <a href="/privacy/">Privacy</a></p>
           <!-- Phase 6 item 3 (Eric, Nov 11, 2026): phone-only collapse toggle for the founding band; hidden on desktop/iPad by CSS, collapsed by default on phone. -->
           <button type="button" class="wl-toggle" aria-expanded="false" aria-controls="wl-form-hero">Show details</button>
         </div>
@@ -4539,6 +4576,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
             <button type="submit">Join the list</button>
           </form>
           <p class="wl-msg" role="status" aria-live="polite"></p>
+          <p class="wl-consent">Joining adds your email to the founding list for the launch announcement and weekly digest. Unsubscribe anytime; we never sell your email. <a href="/privacy/">Privacy</a></p>
         </div>
         <details class="how-box">
           <summary>How the calculator works</summary>
@@ -4572,6 +4610,7 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
             <button type="submit">Join the list</button>
           </form>
           <p class="wl-msg" role="status" aria-live="polite"></p>
+          <p class="wl-consent">Joining adds your email to the founding list for the launch announcement and weekly digest. Unsubscribe anytime; we never sell your email. <a href="/privacy/">Privacy</a></p>
         </div>
         <div class="locked-state" data-locked="targets">
           <div class="locked-body">
@@ -5325,9 +5364,10 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
             <button type="submit">Join the list</button>
           </form>
           <p class="wl-msg" role="status" aria-live="polite"></p>
+          <p class="wl-consent">Joining adds your email to the founding list for the launch announcement and weekly digest. Unsubscribe anytime; we never sell your email. <a href="/privacy/">Privacy</a></p>
         </div>
         <footer id="page-footer"></footer>
-        <div class="ff-foot-links"><button type="button" class="ff-foot-link" id="ff-privacy-open">Privacy</button><span aria-hidden="true"> · </span><button type="button" class="ff-foot-link" id="ff-terms-open">Terms</button><span aria-hidden="true"> · </span><a class="ff-foot-link" href="https://www.instagram.com/fantasy.forensics" target="_blank" rel="noopener">Instagram</a><span aria-hidden="true"> · </span><a class="ff-foot-link" href="https://www.youtube.com/@fantasyforensics" target="_blank" rel="noopener">YouTube</a><span aria-hidden="true"> · </span><a class="ff-foot-link" href="https://www.facebook.com/61595994395469" target="_blank" rel="noopener">Facebook</a><span aria-hidden="true"> · </span><button type="button" class="ff-foot-link" id="ff-bug-open">Report a problem</button></div>
+        <div class="ff-foot-links"><button type="button" class="ff-foot-link" id="ff-privacy-open">Privacy</button><span aria-hidden="true"> · </span><button type="button" class="ff-foot-link" id="ff-terms-open">Terms</button><span aria-hidden="true"> · </span><a class="ff-foot-link" href="https://www.instagram.com/fantasy.forensics" target="_blank" rel="noopener">Instagram</a><span aria-hidden="true"> · </span><a class="ff-foot-link" href="https://www.youtube.com/@fantasyforensics" target="_blank" rel="noopener">YouTube</a><span aria-hidden="true"> · </span><a class="ff-foot-link" href="https://www.facebook.com/61595994395469" target="_blank" rel="noopener">Facebook</a><span aria-hidden="true"> · </span><button type="button" class="ff-foot-link" id="ff-bug-open">Report a problem</button><span aria-hidden="true"> · </span><a class="ff-foot-link" href="/cookies/">Cookies</a><span aria-hidden="true"> · </span><a class="ff-foot-link" href="/refunds/">Refunds</a><span aria-hidden="true"> · </span><a class="ff-foot-link" href="/accessibility/">Accessibility</a><span aria-hidden="true"> · </span><a class="ff-foot-link" href="/contact/">Contact</a></div>
     </div>
 
     <script>window.GUEST_MODE = true;</script>
@@ -32339,6 +32379,7 @@ window.MS_FROZEN_ROS = {"10214":{"rec":0.793,"rec_td":0.07,"rec_yds":6.943},"102
       safe(function () { if (typeof gtag === "function") gtag("event", name, { share_type: type }); });
     }
     function busy() {
+      if (window.__ffConsentVisible) return true;
       if (document.hidden) return true;
       var ae = document.activeElement;
       if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || "")) return true;
@@ -32502,5 +32543,50 @@ window.MS_FROZEN_ROS = {"10214":{"rec":0.793,"rec_td":0.07,"rec_yds":6.943},"102
   })();
 </script>
 
+
+    <script>
+      /* Cookie consent (Dec 19, 2026): analytics cookies stay off
+         (Consent Mode default denied in head) until Accept. Choice
+         persists in ff_consent; clearing site data asks again.
+         Suppresses the share prompt while visible. */
+      (function () {
+        try {
+          if (localStorage.getItem('ff_consent')) return;
+          if (window.__ffGaOff) return; /* owner browser: no banner */
+        } catch (e) { return; }
+        function build() {
+          try {
+            if (localStorage.getItem('ff_consent')) return;
+            var bar = document.createElement('div');
+            bar.className = 'ff-consent';
+            bar.setAttribute('role', 'region');
+            bar.setAttribute('aria-label', 'Cookie consent');
+            bar.innerHTML = '<p>We use analytics cookies to count usage in aggregate — no ads, no selling data. ' +
+              '<a href="/cookies/">Cookie Policy</a></p>' +
+              '<div class="ff-consent-btns">' +
+              '<button type="button" class="ff-consent-decline">Decline</button>' +
+              '<button type="button" class="ff-consent-accept">Accept</button></div>';
+            document.body.appendChild(bar);
+            window.__ffConsentVisible = true;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () { bar.classList.add('ff-consent-in'); });
+            });
+            function choose(granted) {
+              try { localStorage.setItem('ff_consent', granted ? 'granted' : 'denied'); } catch (e) {}
+              if (granted && typeof gtag === 'function') {
+                gtag('consent', 'update', { analytics_storage: 'granted' });
+              }
+              window.__ffConsentVisible = false;
+              bar.classList.remove('ff-consent-in');
+              setTimeout(function () { bar.remove(); }, 320);
+            }
+            bar.querySelector('.ff-consent-accept').addEventListener('click', function () { choose(true); });
+            bar.querySelector('.ff-consent-decline').addEventListener('click', function () { choose(false); });
+          } catch (e) { /* consent UI must never break the app */ }
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+        else build();
+      })();
+    </script>
 </body>
 </html>
