@@ -1,1 +1,69 @@
-{"redirects":[{"destination":"https://thefantasyforensics.com/?utm_source=instagram&utm_medium=bio","permanent":false,"source":"/ig"},{"destination":"https://thefantasyforensics.com/?utm_source=youtube&utm_medium=channel&utm_campaign=trade_shorts","permanent":false,"source":"/yt"},{"destination":"https://thefantasyforensics.com/?utm_source=youtube&utm_medium=description&utm_campaign=trade_shorts","permanent":false,"source":"/shorts"},{"destination":"https://thefantasyforensics.com/?utm_source=tiktok&utm_medium=bio","permanent":false,"source":"/tiktok"}]}
+{
+  "redirects": [
+    {
+      "destination": "https://thefantasyforensics.com/?utm_source=instagram&utm_medium=bio",
+      "permanent": false,
+      "source": "/ig"
+    },
+    {
+      "destination": "https://thefantasyforensics.com/?utm_source=youtube&utm_medium=channel&utm_campaign=trade_shorts",
+      "permanent": false,
+      "source": "/yt"
+    },
+    {
+      "destination": "https://thefantasyforensics.com/?utm_source=youtube&utm_medium=description&utm_campaign=trade_shorts",
+      "permanent": false,
+      "source": "/shorts"
+    },
+    {
+      "destination": "https://thefantasyforensics.com/?utm_source=tiktok&utm_medium=bio",
+      "permanent": false,
+      "source": "/tiktok"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.sleeper.app https://site.api.espn.com https://*.googleapis.com https://*.firebaseio.com https://www.google-analytics.com https://*.analytics.google.com https://docs.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self' https://docs.google.com"
+        }
+      ]
+    },
+    {
+      "source": "/((?!embed/).*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/embed/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors *"
+        }
+      ]
+    }
+  ]
+}
