@@ -53,6 +53,7 @@ For your own roster in a connected league:
 ## Player values and draft tools
 
 - **Player Values** — the full dynasty value board, priced for league format, with each player's trend. Individual player pages cover dynasty value, ranking, and trade advice; for example [Aaron Rodgers](https://thefantasyforensics.com/players/aaron-rodgers/). The pattern per player is https://thefantasyforensics.com/players/<player-name>/.
+- **Player Comparisons** — head-to-head dynasty value pages for top matchups: who is worth more, by how much, and whether a straight-up trade is fair, each with a prefilled trade-calculator link. Indexed at [Player Comparisons](https://thefantasyforensics.com/vs/); the pattern per matchup is https://thefantasyforensics.com/vs/<player-a>-vs-<player-b>/.
 - **Risers & Fallers** — the biggest dynasty value movers, with values and trends.
 - **Draft Room** — a value-ordered draft board per league, with mock drafts and a live draft tracker for dynasty and redraft.
 

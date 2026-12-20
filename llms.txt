@@ -29,6 +29,8 @@ Inside the app, a connected league also gets: a lineup analyzer, waiver targets,
 
 Individual player pages cover dynasty value, ranking, and trade advice for NFL players, for example [Aaron Rodgers](https://thefantasyforensics.com/players/aaron-rodgers/). The same pattern applies per player: https://thefantasyforensics.com/players/<player-name>/.
 
+Head-to-head player comparison pages cover who is worth more in dynasty and whether a straight-up trade is fair, indexed at [Player Comparisons](https://thefantasyforensics.com/vs/). The pattern per matchup is https://thefantasyforensics.com/vs/<player-a>-vs-<player-b>/.
+
 ## Who it is for
 
 - Dynasty fantasy football managers deciding whether a trade is fair, what a player or future draft pick is worth, or whether to buy, sell, or rebuild.
