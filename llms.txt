@@ -22,6 +22,7 @@ Fantasy Forensics helps fantasy football managers make trade and roster decision
 - [Real Trades](https://thefantasyforensics.com/real-trades/): Actual completed trades from real leagues, graded — what players really cost.
 - [Lineup Analyzer](https://thefantasyforensics.com/lineup-analyzer/): Your best starting lineup for the week, with injury designations and close calls flagged.
 - [Rookie Pick Values](https://thefantasyforensics.com/rookie-pick-values/): What every future rookie draft pick is worth in dynasty, by year, round and projected tier (early, mid, late), priced on the same scale as players.
+- [Dynasty Values Download](https://thefantasyforensics.com/dynasty-values-download/): Download the dynasty player values and rookie pick values as CSV, or pull them into Google Sheets with an IMPORTDATA formula that follows the board.
 - [Insights](https://thefantasyforensics.com/insights/): Dynasty analysis articles — value recaps, trade market movers, and strategy guides, including how the value adjustment works.
 
 Inside the app, a connected league also gets: a lineup analyzer, waiver targets, a bye week planner, starters-at-risk alerts, team portfolio and next-move recommendations, player targets, counteroffer and upgrade finders, real-trade grades from actual completed trades, an opportunity radar, playoff odds and playoff path, schedule difficulty, league storylines, and a manager score for every team in the league.
@@ -46,6 +47,8 @@ The tools are free during launch. Joining the founding list locks in founding pr
 ## Optional
 
 - [Sitemap](https://thefantasyforensics.com/sitemap.xml): Every public page, including all player value pages and Insights articles.
+- [dynasty-values.csv](https://thefantasyforensics.com/dynasty-values.csv): Dynasty player values as CSV — rank, player, position, team, age, value, trend, injury status.
+- [pick-values.csv](https://thefantasyforensics.com/pick-values.csv): Future rookie pick values as CSV, by year, round and tier.
 
 ## Policies
 

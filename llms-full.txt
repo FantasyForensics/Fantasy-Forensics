@@ -61,6 +61,7 @@ For your own roster in a connected league:
 - [Risers & Fallers](https://thefantasyforensics.com/risers-fallers/): The biggest dynasty player value risers and fallers, with values and trends.
 - [Draft Room](https://thefantasyforensics.com/draft-room/): A value-ordered draft board per league, with mock drafts and a live draft tracker for dynasty and redraft.
 - [Rookie Pick Values](https://thefantasyforensics.com/rookie-pick-values/): Dynasty rookie pick value chart — every future pick by year, round and projected tier (early, mid, late), with player equivalents and trading-up guidance.
+- [Dynasty Values Download](https://thefantasyforensics.com/dynasty-values-download/): The dynasty board as downloadable CSV — player values at https://thefantasyforensics.com/dynasty-values.csv and pick values at https://thefantasyforensics.com/pick-values.csv — with Google Sheets IMPORTDATA instructions so a sheet follows the board.
 
 ## Insights
 
@@ -95,6 +96,9 @@ The tools are free during launch, and the free tools need no account. Joining th
 - [Real Trades](https://thefantasyforensics.com/real-trades/)
 - [Lineup Analyzer](https://thefantasyforensics.com/lineup-analyzer/)
 - [Rookie Pick Values](https://thefantasyforensics.com/rookie-pick-values/)
+- [Dynasty Values Download](https://thefantasyforensics.com/dynasty-values-download/)
+- [dynasty-values.csv](https://thefantasyforensics.com/dynasty-values.csv)
+- [pick-values.csv](https://thefantasyforensics.com/pick-values.csv)
 - [Insights](https://thefantasyforensics.com/insights/)
 - [Sitemap](https://thefantasyforensics.com/sitemap.xml): Every public page, including all player value pages and Insights articles.
 - [llms.txt](https://thefantasyforensics.com/llms.txt): The short version of this guide.

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) — same GA4 property + owner opt-out gate as the main site -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LN6ZHJN6C"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+/* Consent Mode (Dec 19, 2026): analytics cookies off until the visitor
+   accepts in the app banner (choice stored as ff_consent, same origin). */
+try { gtag('consent', 'default', {analytics_storage: localStorage.getItem('ff_consent') === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'}); } catch (e) {}
+window.__ffGaOwners = ['thefantasyforensics@gmail.com'];
+try {
+  var ffGaQ = new URLSearchParams(location.search);
+  if (ffGaQ.get('ff_ga') === 'off') localStorage.setItem('ff_ga_off', '1');
+  if (ffGaQ.get('ff_ga') === 'on') localStorage.removeItem('ff_ga_off');
+  for (var ffK = 0; ffK < localStorage.length; ffK++) {
+    var ffKey = localStorage.key(ffK) || '';
+    if (ffKey.indexOf('firebase:authUser:') === 0) {
+      var ffU = JSON.parse(localStorage.getItem(ffKey) || 'null');
+      if (ffU && ffU.email && window.__ffGaOwners.indexOf(String(ffU.email).toLowerCase()) >= 0) localStorage.setItem('ff_ga_off', '1');
+    }
+  }
+  window.__ffGaOff = localStorage.getItem('ff_ga_off') === '1';
+} catch (e) { window.__ffGaOff = false; }
+if (!window.__ffGaOff) {
+  gtag('js', new Date());
+  gtag('config', 'G-0LN6ZHJN6C');
+}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynasty Values CSV Download — Player &amp; Pick Values for Sheets and Excel | Fantasy Forensics</title>
+<meta name="description" content="Download Fantasy Forensics dynasty player values and rookie pick values as CSV, or pull them into Google Sheets with an IMPORTDATA formula that follows the board. Free.">
+<link rel="canonical" href="https://thefantasyforensics.com/dynasty-values-download/">
+<meta property="og:title" content="Dynasty Values CSV Download — Player &amp; Pick Values for Sheets and Excel | Fantasy Forensics">
+<meta property="og:description" content="Download Fantasy Forensics dynasty player values and rookie pick values as CSV, or pull them into Google Sheets with an IMPORTDATA formula that follows the board. Free.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://thefantasyforensics.com/dynasty-values-download/">
+<meta property="og:image" content="https://thefantasyforensics.com/og-image.png">
+<link rel="icon" href="https://thefantasyforensics.com/favicon.png">
+<style>
+:root{--bg:#0b0f16;--card:#121826;--line:#22304a;--txt:#e8edf5;--dim:#9fb0c7;--acc:#a3e635;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+header.site{display:flex;justify-content:space-between;align-items:center;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.logo{font-weight:800;font-size:19px;color:var(--txt)}.logo span{color:var(--acc)}
+nav.top a{margin-left:16px;font-size:14px}
+h1{font-size:30px;line-height:1.2;margin:6px 0 8px}h2{font-size:21px;margin:30px 0 10px}
+.sub{color:var(--dim);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right}
+.up{color:var(--acc)}.down{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:19px}.kv span{color:var(--dim);font-size:13px}
+.cta{background:#16240f;border:1px solid #3f6212;border-radius:12px;padding:16px 18px;margin:26px 0}
+.cta a{font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;color:var(--dim);font-size:13px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--dim);margin-right:6px}
+</style>
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Dynasty Values CSV Download",
+    "url": "https://thefantasyforensics.com/dynasty-values-download/",
+    "description": "Download Fantasy Forensics dynasty player values and rookie pick values as CSV, or pull them into Google Sheets with an IMPORTDATA formula that follows the board. Free.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Fantasy Forensics",
+      "url": "https://thefantasyforensics.com/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "Fantasy Forensics Dynasty Player Values",
+    "description": "Dynasty fantasy football player values (superflex, full PPR, tight end premium) with rank, position, team, age, trend and injury status, plus future rookie pick values by year, round and tier.",
+    "url": "https://thefantasyforensics.com/dynasty-values-download/",
+    "creator": {
+      "@type": "Organization",
+      "name": "Fantasy Forensics",
+      "url": "https://thefantasyforensics.com/"
+    },
+    "distribution": [
+      {
+        "@type": "DataDownload",
+        "encodingFormat": "text/csv",
+        "contentUrl": "https://thefantasyforensics.com/dynasty-values.csv"
+      },
+      {
+        "@type": "DataDownload",
+        "encodingFormat": "text/csv",
+        "contentUrl": "https://thefantasyforensics.com/pick-values.csv"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Fantasy Forensics",
+        "item": "https://thefantasyforensics.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Dynasty Values Download",
+        "item": "https://thefantasyforensics.com/dynasty-values-download/"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What format are these values for?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Superflex, full PPR dynasty values with a tight end premium — the baseline board behind the Dynasty Rankings and player pages. In a different format, especially 1QB, prices shift; connect your Sleeper or ESPN league in the Fantasy Forensics tools and every value is recalculated for your scoring and settings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do the downloads match the site?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The CSV files are generated from the same board as the Dynasty Rankings, player pages and Rookie Pick Values chart, so a value in your spreadsheet is the value on the site. If you pull the file in with IMPORTDATA, your sheet follows the board as it moves instead of freezing on the day you downloaded it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the download free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes — the CSV downloads are free, like the tools during launch, with no account needed. Use them in your own league sheets and draft boards; a link back to Fantasy Forensics is appreciated if you publish anything built on them."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are redraft values included?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The downloads carry the dynasty board. Redraft value depends on the rest of the season and your league's scoring, so redraft pricing lives in the tools: connect your league and values, grades and rankings are priced for your format."
+        }
+      }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a class="logo" href="https://thefantasyforensics.com/">Fantasy <span>Forensics</span></a><nav class="top"><a href="https://thefantasyforensics.com/players/">Rankings</a><a href="https://thefantasyforensics.com/risers-fallers/">Risers &amp; Fallers</a><a href="https://thefantasyforensics.com/">Trade Calculator</a></nav></header>
+
+<p class="sub"><a href="https://thefantasyforensics.com/players/">Dynasty Rankings</a> › Values Download</p>
+<h1>Dynasty Values CSV Download</h1>
+<p class="sub">Superflex, full PPR dynasty values · Values last updated December 15, 2026</p>
+<p>The full Fantasy Forensics dynasty board as a spreadsheet-ready CSV — every priced player with his value, rank, age, trend and injury status, on the same scale the <a href="https://thefantasyforensics.com/trade-calculator/">Trade Calculator</a> grades with. A second file carries the <a href="https://thefantasyforensics.com/rookie-pick-values/">rookie pick values</a> by year, round and tier, so picks and players sit in your sheet in the same currency. No account, no email gate: download the files, or point Google Sheets at them and let your copy follow the board.</p>
+<div class="cta"><strong>Download the values.</strong><br>
+<a href="https://thefantasyforensics.com/dynasty-values.csv" download>dynasty-values.csv</a> — player values &nbsp;·&nbsp; <a href="https://thefantasyforensics.com/pick-values.csv" download>pick-values.csv</a> — future pick values</div>
+<h2>Pull them into Google Sheets (recommended)</h2>
+<p>Instead of downloading a snapshot, paste this formula into any cell of a Google Sheet and the values load straight from the site. Sheets re-checks the file on its own, so your sheet follows the board as values move — build your trade tracker or draft board on top of it once and it stays current.</p>
+<pre style="background:#0b0f16;border:1px solid #22304a;border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:14px">=IMPORTDATA("https://thefantasyforensics.com/dynasty-values.csv")</pre>
+<p>For pick values, the same trick in another tab:</p>
+<pre style="background:#0b0f16;border:1px solid #22304a;border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:14px">=IMPORTDATA("https://thefantasyforensics.com/pick-values.csv")</pre>
+<p>Prefer a one-time copy? In Google Sheets, use <strong>File → Import</strong> and upload the downloaded CSV. In Excel, use <strong>Data → From Text/CSV</strong> on the downloaded file, or <strong>Data → Get Data → From Web</strong> with the CSV address above to keep it refreshable. The header row imports cleanly in both.</p>
+<h2>What's in the player file</h2>
+<table><tr><th>Column</th><th>Meaning</th></tr><tr><td>rank / positional_rank</td><td>Overall and within-position rank on the board.</td></tr><tr><td>player / position / team / age</td><td>Who he is, where he plays, how old he is.</td></tr><tr><td>value</td><td>Dynasty value on the same scale the Trade Calculator grades with.</td></tr><tr><td>trend_pct</td><td>Recent value trend, in percent.</td></tr><tr><td>latest_week_change</td><td>Value change in the latest board move, in points.</td></tr><tr><td>injury_status</td><td>Current designation (Questionable, Out, IR and so on), blank when healthy.</td></tr><tr><td>tier</td><td>Value tier, from cornerstone down to depth.</td></tr><tr><td>sleeper_id</td><td>Stable player ID for joining the values onto your own sheets.</td></tr></table>
+<p>The pick file is simpler: <strong>year</strong>, <strong>round</strong>, <strong>tier</strong> (Early, Mid or Late — the projected slot range from the team the pick belongs to) and <strong>value</strong>. Because picks and players share one scale, a mid first and the veteran he prices like can be compared in adjacent rows.</p>
+<h2>What managers build with it</h2>
+<p><strong>A trade tracker.</strong> Log every deal in your league and join the values on with a lookup, so you can see who actually won each trade at today's prices — the argument-ender for the group chat. <strong>A startup draft board.</strong> Sort by value, filter by position, and mark players off as they go; age and trend columns make the youth-versus-win-now call visible pick by pick. <strong>A league power sheet.</strong> Paste each roster beside the values and sum by team for a franchise-value table of your whole league, or track your own roster's total as the season moves.</p>
+<p>One caution: the file is the baseline board. If your league's scoring or format differs — 1QB, half PPR, no tight end premium — the right prices are the ones in the tools with your league connected, where every value is recalculated for your settings before you grade a trade.</p>
+<h2>Most valuable dynasty players right now</h2><table><tr><th>Rank</th><th>Player</th><th>Pos</th><th>Team</th><th class='num'>Value</th><th class='num'>Trend</th></tr><tr><td>1</td><td><a href='https://thefantasyforensics.com/players/josh-allen/'>Josh Allen</a></td><td>QB</td><td>BUF</td><td class='num'>10,315</td><td class='num down'>-5.9%</td></tr><tr><td>2</td><td><a href='https://thefantasyforensics.com/players/jahmyr-gibbs/'>Jahmyr Gibbs</a></td><td>RB</td><td>DET</td><td class='num'>9,877</td><td class='num up'>+2.5%</td></tr><tr><td>3</td><td><a href='https://thefantasyforensics.com/players/jaxon-smith-njigba/'>Jaxon Smith-Njigba</a></td><td>WR</td><td>SEA</td><td class='num'>9,539</td><td class='num up'>+0.1%</td></tr><tr><td>4</td><td><a href='https://thefantasyforensics.com/players/brock-bowers/'>Brock Bowers</a></td><td>TE</td><td>LV</td><td class='num'>9,403</td><td class='num down'>-1.9%</td></tr><tr><td>5</td><td><a href='https://thefantasyforensics.com/players/caleb-williams/'>Caleb Williams</a></td><td>QB</td><td>CHI</td><td class='num'>9,107</td><td class='num up'>+3.2%</td></tr><tr><td>6</td><td><a href='https://thefantasyforensics.com/players/joe-burrow/'>Joe Burrow</a></td><td>QB</td><td>CIN</td><td class='num'>9,082</td><td class='num up'>+1.7%</td></tr><tr><td>7</td><td><a href='https://thefantasyforensics.com/players/jamarr-chase/'>Ja'Marr Chase</a></td><td>WR</td><td>CIN</td><td class='num'>8,958</td><td class='num up'>+2.3%</td></tr><tr><td>8</td><td><a href='https://thefantasyforensics.com/players/bijan-robinson/'>Bijan Robinson</a></td><td>RB</td><td>ATL</td><td class='num'>8,721</td><td class='num down'>-1.7%</td></tr><tr><td>9</td><td><a href='https://thefantasyforensics.com/players/trey-mcbride/'>Trey McBride</a></td><td>TE</td><td>ARI</td><td class='num'>8,593</td><td class='num down'>-1.3%</td></tr><tr><td>10</td><td><a href='https://thefantasyforensics.com/players/brock-purdy/'>Brock Purdy</a></td><td>QB</td><td>SF</td><td class='num'>8,434</td><td class='num up'>+6.8%</td></tr></table><p class='sub'>Full board: <a href='https://thefantasyforensics.com/players/'>Dynasty Rankings</a></p>
+<div class="cta"><strong>Values are the start. Grades are the point.</strong><br>
+Open the free <a href="https://thefantasyforensics.com/">Fantasy Forensics tools</a> to grade a trade at these prices, or connect your Sleeper or ESPN league and get every value recalculated for your scoring.</div>
+<h2>Questions</h2>
+<h3>What format are these values for?</h3><p>Superflex, full PPR dynasty values with a tight end premium — the baseline board behind the Dynasty Rankings and player pages. In a different format, especially 1QB, prices shift; connect your Sleeper or ESPN league in the Fantasy Forensics tools and every value is recalculated for your scoring and settings.</p><h3>Do the downloads match the site?</h3><p>Yes. The CSV files are generated from the same board as the Dynasty Rankings, player pages and Rookie Pick Values chart, so a value in your spreadsheet is the value on the site. If you pull the file in with IMPORTDATA, your sheet follows the board as it moves instead of freezing on the day you downloaded it.</p><h3>Is the download free?</h3><p>Yes — the CSV downloads are free, like the tools during launch, with no account needed. Use them in your own league sheets and draft boards; a link back to Fantasy Forensics is appreciated if you publish anything built on them.</p><h3>Are redraft values included?</h3><p>The downloads carry the dynasty board. Redraft value depends on the rest of the season and your league's scoring, so redraft pricing lives in the tools: connect your league and values, grades and rankings are priced for your format.</p>
+<p class='sub'>More free tools: <a href='https://thefantasyforensics.com/command-center/'>Command Center</a> · <a href='https://thefantasyforensics.com/trade-calculator/'>Trade Calculator</a> · <a href='https://thefantasyforensics.com/power-rankings/'>Power Rankings</a> · <a href='https://thefantasyforensics.com/player-values/'>Player Values</a> · <a href='https://thefantasyforensics.com/waiver-targets/'>Waiver Targets</a> · <a href='https://thefantasyforensics.com/playoff-odds/'>Playoff Odds</a> · <a href='https://thefantasyforensics.com/manager-score/'>Manager Score</a> · <a href='https://thefantasyforensics.com/player-targets/'>Player Targets</a> · <a href='https://thefantasyforensics.com/real-trades/'>Real Trades</a> · <a href='https://thefantasyforensics.com/lineup-analyzer/'>Lineup Analyzer</a> · <a href='https://thefantasyforensics.com/rookie-pick-values/'>Rookie Pick Values</a> · <strong>Values CSV</strong> · <a href='https://thefantasyforensics.com/draft-room/'>Draft Room</a> · <a href='https://thefantasyforensics.com/risers-fallers/'>Risers & Fallers</a> · <a href='https://thefantasyforensics.com/players/'>Dynasty Rankings</a> · <a href='https://thefantasyforensics.com/insights/'>Insights</a></p>
+
+<h2>Free during launch</h2>
+<p>The Fantasy Forensics tools are free during launch — connect a Sleeper or ESPN league, or browse and grade trades as a guest with no account. Joining the founding list locks in founding pricing of $3.99/month or $29.99/year for life when premium opens.</p>
+
+<footer>Fantasy Forensics — free dynasty and redraft tools: trade grades, power rankings and player values, all from our proprietary algorithm. <a href="https://thefantasyforensics.com/">Open the tools</a> · Values last updated December 15, 2026.</footer>
+</div>
+</body>
+</html>

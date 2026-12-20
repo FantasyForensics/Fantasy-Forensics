@@ -1,0 +1,402 @@
+rank,player,position,positional_rank,team,age,value,trend_pct,latest_week_change,injury_status,tier,sleeper_id
+1,Josh Allen,QB,1,BUF,30,10315,-5.9,-270,,S — Cornerstone,4984
+2,Jahmyr Gibbs,RB,1,DET,24,9877,2.5,48,,S — Cornerstone,9221
+3,Jaxon Smith-Njigba,WR,1,SEA,24,9539,0.1,-23,,S — Cornerstone,9488
+4,Brock Bowers,TE,1,LV,24,9403,-1.9,47,,S — Cornerstone,11604
+5,Caleb Williams,QB,2,CHI,25,9107,3.2,142,,S — Cornerstone,11560
+6,Joe Burrow,QB,3,CIN,30,9082,1.7,-226,,S — Cornerstone,6770
+7,Ja'Marr Chase,WR,2,CIN,26,8958,2.3,32,,A — Elite,7564
+8,Bijan Robinson,RB,2,ATL,24,8721,-1.7,-145,,A — Elite,9509
+9,Trey McBride,TE,2,ARI,27,8593,-1.3,59,,A — Elite,8130
+10,Brock Purdy,QB,4,SF,26,8434,6.8,159,,A — Elite,8183
+11,Amon-Ra St. Brown,WR,3,DET,27,7694,2.6,52,,A — Elite,7547
+12,Drake Maye,QB,5,NE,24,7693,-3.3,-54,Out,A — Elite,11564
+13,Trevor Lawrence,QB,6,JAX,27,7416,-2.2,-75,Out,A — Elite,7523
+14,CeeDee Lamb,WR,4,DAL,27,7329,3.4,134,,A — Elite,6786
+15,Jayden Daniels,QB,7,WAS,25,7093,-4.9,-317,,A — Elite,11566
+16,Jordan Love,QB,8,GB,28,7074,-3.6,133,,A — Elite,6804
+17,Patrick Mahomes,QB,9,KC,31,6999,2.2,-101,,A — Elite,4046
+18,C.J. Stroud,QB,10,HOU,25,6811,4.1,-16,,A — Elite,9758
+19,Puka Nacua,WR,5,LAR,25,6800,-9.3,-122,IR,A — Elite,9493
+20,Kenneth Walker III,RB,3,KC,26,6745,-6.8,-36,,A — Elite,8151
+21,Justin Jefferson,WR,6,MIN,27,6621,3.5,160,,A — Elite,6794
+22,Malik Nabers,WR,7,NYG,23,6609,-1.5,-115,,A — Elite,11632
+23,Lamar Jackson,QB,11,BAL,29,6442,-2.7,-55,IR,B — High-end starter,4881
+24,Matthew Golden,WR,8,GB,23,6366,-1.3,185,,B — High-end starter,12501
+25,Fernando Mendoza,QB,12,LV,23,6354,5.5,32,,B — High-end starter,13269
+26,Bucky Irving,RB,4,TB,24,6285,6.4,109,Out,B — High-end starter,11584
+27,James Cook III,RB,5,BUF,27,6248,-0.2,-62,,B — High-end starter,8138
+28,Dak Prescott,QB,13,DAL,33,6194,7.8,-139,,B — High-end starter,3294
+29,Cam Ward,QB,14,TEN,24,6146,40.0,446,,B — High-end starter,12522
+30,Colston Loveland,TE,3,CHI,22,5921,-4.3,-107,Out,B — High-end starter,12517
+31,Harold Fannin Jr.,TE,4,CLE,22,5910,3.8,119,,B — High-end starter,12506
+32,Isaiah Likely,TE,5,NYG,26,5877,1.2,74,,B — High-end starter,8131
+33,Carnell Tate,WR,9,TEN,21,5827,21.5,379,,B — High-end starter,13279
+34,Ashton Jeanty,RB,6,LV,23,5818,10.3,133,,B — High-end starter,12527
+35,Jeremiyah Love,RB,7,ARI,21,5787,3.0,103,IR,B — High-end starter,13287
+36,Drake London,WR,10,ATL,25,5762,-0.1,7,,B — High-end starter,8112
+37,Jaxson Dart,QB,15,NYG,23,5714,0.6,17,IR,B — High-end starter,12508
+38,Bryce Young,QB,16,CAR,25,5638,2.4,144,,B — High-end starter,9228
+39,Jonathan Taylor,RB,8,IND,27,5567,-4.8,67,,B — High-end starter,6813
+40,George Pickens,WR,11,DAL,25,5565,3.5,-150,,B — High-end starter,8137
+41,Christian Watson,WR,12,GB,27,5559,-2.0,95,,B — High-end starter,8167
+42,Tetairoa McMillan,WR,13,CAR,23,5552,0.3,120,,B — High-end starter,12526
+43,Justin Herbert,QB,17,LAC,28,5535,3.7,150,,B — High-end starter,6797
+44,Tee Higgins,WR,14,CIN,27,5519,-6.6,-2,,B — High-end starter,6801
+45,Jared Goff,QB,18,DET,32,5519,-1.2,-52,,B — High-end starter,3163
+46,Parker Washington,WR,15,JAX,24,5464,2.6,-2,,B — High-end starter,9487
+47,Chris Olave,WR,16,NO,26,5448,-4.1,-50,,B — High-end starter,8144
+48,Zay Flowers,WR,17,BAL,26,5408,1.0,57,,B — High-end starter,9997
+49,Sam LaPorta,TE,6,DET,25,5359,2.1,42,,B — High-end starter,10859
+50,Nico Collins,WR,18,HOU,27,5345,0.1,-50,,B — High-end starter,7569
+51,Luther Burden III,WR,19,CHI,23,5306,-8.2,-164,,B — High-end starter,12519
+52,Bo Nix,QB,19,DEN,26,5300,-7.2,33,,B — High-end starter,11563
+53,Tyler Warren,TE,7,IND,24,5271,-5.9,-31,,C — Solid starter,12518
+54,Chuba Hubbard,RB,9,CAR,27,5202,9.7,71,,C — Solid starter,7594
+55,Jonah Coleman,RB,10,DEN,23,5119,16.0,-175,,C — Solid starter,13345
+56,Garrett Wilson,WR,20,NYJ,26,5112,-2.7,6,,C — Solid starter,8146
+57,Christian McCaffrey,RB,11,SF,30,5100,-3.2,-146,,C — Solid starter,4034
+58,Bhayshul Tuten,RB,12,JAX,23,5084,-6.3,-89,,C — Solid starter,12490
+59,De'Von Achane,RB,13,MIA,25,5045,0.3,20,IR,C — Solid starter,9226
+60,Rome Odunze,WR,21,CHI,24,4985,16.7,324,,C — Solid starter,11620
+61,Jalen Hurts,QB,20,PHI,28,4928,2.4,-106,IR,C — Solid starter,6904
+62,DeVonta Smith,WR,22,PHI,28,4881,9.6,-10,,C — Solid starter,7525
+63,Javonte Williams,RB,14,DAL,26,4860,-2.9,-154,,C — Solid starter,7588
+64,George Kittle,TE,8,SF,33,4682,5.1,39,,C — Solid starter,4217
+65,Omarion Hampton,RB,15,LAC,23,4623,19.5,-73,,C — Solid starter,12507
+66,Tucker Kraft,TE,9,GB,26,4611,-11.7,-162,IR,C — Solid starter,9484
+67,KC Concepcion Jr.,WR,23,CLE,22,4580,6.5,198,,C — Solid starter,13298
+68,Tyler Shough,QB,21,NO,27,4525,-19.6,-49,Out,C — Solid starter,12545
+69,Emeka Egbuka,WR,24,TB,24,4502,-6.6,-10,,C — Solid starter,12514
+70,Blake Corum,RB,16,LAR,26,4500,19.6,22,,C — Solid starter,11586
+71,Jameson Williams,WR,25,DET,25,4475,0.7,-13,,C — Solid starter,8148
+72,Jordyn Tyson,WR,26,NO,22,4459,-1.9,-166,,C — Solid starter,13281
+73,D'Andre Swift,RB,17,CHI,27,4369,-7.7,-220,,C — Solid starter,6790
+74,Breece Hall,RB,18,NYJ,25,4358,-4.9,-19,,C — Solid starter,8155
+75,Denzel Boston,WR,27,CLE,23,4339,-1.7,-15,Questionable,C — Solid starter,13346
+76,Ladd McConkey,WR,28,LAC,25,4185,12.3,168,,C — Solid starter,11635
+77,Quinshon Judkins,RB,19,CLE,23,4116,-1.2,-67,Out,C — Solid starter,12512
+78,Sam Darnold,QB,22,SEA,29,4047,1.7,29,,C — Solid starter,4943
+79,Zach Charbonnet,RB,20,SEA,25,3977,26.0,291,Questionable,D — Flex / depth,9753
+80,Emmett Johnson,RB,21,KC,23,3959,20.0,-131,,D — Flex / depth,13337
+81,Kenyon Sadiq,TE,10,NYJ,21,3956,-4.9,-3,,D — Flex / depth,13330
+82,Kyren Williams,RB,22,LAR,26,3947,-17.2,-198,,D — Flex / depth,8150
+83,Baker Mayfield,QB,23,TB,31,3941,2.4,87,,D — Flex / depth,4892
+84,Chase Brown,RB,23,CIN,26,3890,-15.0,-105,,D — Flex / depth,9224
+85,J.J. McCarthy,QB,24,NYG,23,3823,3.4,59,,D — Flex / depth,11565
+86,Josh Downs,WR,29,KC,25,3822,6.4,128,,D — Flex / depth,9500
+87,Makai Lemon,WR,30,PHI,22,3795,-2.2,-57,,D — Flex / depth,13294
+88,Cam Skattebo,RB,24,NYG,24,3765,-11.1,-144,,D — Flex / depth,12481
+89,Jaylen Warren,RB,25,PIT,28,3728,-16.4,-49,,D — Flex / depth,8228
+90,Omar Cooper Jr.,WR,31,NYJ,23,3710,-3.7,9,,D — Flex / depth,13276
+91,Shedeur Sanders,QB,25,CLE,24,3689,27.4,360,,D — Flex / depth,12524
+92,Rashee Rice,WR,32,KC,26,3662,-7.9,-64,,D — Flex / depth,10229
+93,Dalton Kincaid,TE,11,BUF,27,3599,-4.9,15,,D — Flex / depth,10236
+94,Michael Wilson,WR,33,ARI,26,3596,-6.1,78,IR,D — Flex / depth,10232
+95,T.J. Hockenson,TE,12,MIN,29,3579,12.9,6,Questionable,D — Flex / depth,5844
+96,Braelon Allen,RB,26,NYJ,22,3570,-3.1,28,,D — Flex / depth,11576
+97,Kyle Pitts Sr.,TE,13,ATL,26,3554,-3.5,-17,,D — Flex / depth,7553
+98,Ty Simpson,QB,26,LAR,23,3521,-0.7,36,,D — Flex / depth,13275
+99,Brenton Strange,TE,14,JAX,25,3482,-0.1,-26,,D — Flex / depth,9480
+100,Jadarian Price,RB,27,SEA,23,3468,-11.4,-53,IR,D — Flex / depth,13286
+101,Kirk Cousins,QB,27,MIN,38,3422,-4.3,-58,,D — Flex / depth,1166
+102,Anthony Richardson Sr.,QB,28,IND,24,3416,52.4,77,,D — Flex / depth,9229
+103,Kyle Monangai,RB,28,CHI,24,3414,4.0,85,,D — Flex / depth,12534
+104,Jalen Coker,WR,34,CAR,25,3401,-1.0,13,,D — Flex / depth,11646
+105,Antonio Williams,WR,35,WAS,22,3382,13.5,-60,Questionable,D — Flex / depth,13301
+106,Matthew Stafford,QB,29,LAR,38,3371,-9.0,-89,,D — Flex / depth,421
+107,Saquon Barkley,RB,29,PHI,29,3368,-0.5,21,,D — Flex / depth,4866
+108,Rhamondre Stevenson,RB,30,NE,28,3311,7.8,32,Questionable,D — Flex / depth,7611
+109,Caleb Douglas,WR,36,MIA,23,3308,3.9,44,,D — Flex / depth,13296
+110,Tony Pollard,RB,31,TEN,29,3296,5.8,8,,D — Flex / depth,5967
+111,DJ Moore,WR,37,BUF,29,3226,-2.0,-77,,D — Flex / depth,4983
+112,Malik Willis,QB,30,MIA,27,3214,-4.3,-9,IR,D — Flex / depth,8161
+113,Derrick Henry,RB,32,BAL,32,3160,-13.5,-121,,D — Flex / depth,3198
+114,Michael Penix Jr.,QB,31,ATL,26,3144,-18.2,-148,IR,D — Flex / depth,11559
+115,Josh Jacobs,RB,33,GB,28,3125,2.0,46,,D — Flex / depth,5850
+116,Eli Raridon,TE,15,NE,22,3122,4.7,68,,D — Flex / depth,13421
+117,Ollie Gordon II,RB,34,MIA,22,3080,-3.4,-108,Questionable,D — Flex / depth,12495
+118,Malachi Fields,WR,38,NYG,23,3068,12.1,38,,D — Flex / depth,13285
+119,Michael Mayer,TE,16,LV,25,3060,1.8,-73,,D — Flex / depth,9482
+120,Terrance Ferguson,TE,17,LAR,23,3046,-3.2,-43,IR,D — Flex / depth,12487
+121,Travis Kelce,TE,18,KC,37,3029,0.9,-21,,D — Flex / depth,1466
+122,Jordan Addison,WR,39,MIN,24,3022,-1.1,79,,D — Flex / depth,9756
+123,A.J. Brown,WR,40,NE,29,3007,-10.1,-19,IR,D — Flex / depth,5859
+124,AJ Barner,TE,19,SEA,24,2986,0.6,82,,D — Flex / depth,11603
+125,Davante Adams,WR,41,LAR,33,2985,-2.3,-91,IR,D — Flex / depth,2133
+126,Jaylen Waddle,WR,42,DEN,28,2982,-4.9,-94,,D — Flex / depth,7526
+127,Chig Okonkwo,TE,20,WAS,27,2981,1.4,-53,,D — Flex / depth,8210
+128,RJ Harvey,RB,35,DEN,25,2954,2.7,138,,D — Flex / depth,12489
+129,Mike Evans,WR,43,SF,33,2929,3.4,-98,Out,D — Flex / depth,2216
+130,Eli Stowers,TE,21,PHI,23,2923,0.8,19,,D — Flex / depth,13349
+131,Jacory Croskey-Merritt,RB,36,WAS,25,2916,16.8,-19,,D — Flex / depth,12533
+132,Marvin Harrison Jr.,WR,44,HOU,24,2891,6.8,97,,D — Flex / depth,11628
+133,Joe Milton,QB,32,PHI,26,2881,36.2,-161,,D — Flex / depth,11557
+134,Travis Etienne Jr.,RB,37,NO,27,2879,-0.2,33,,D — Flex / depth,7543
+135,TreVeyon Henderson,RB,38,NE,24,2875,-0.9,45,IR,D — Flex / depth,12529
+136,De'Zhaun Stribling,WR,45,SF,23,2870,-0.5,-53,IR,D — Flex / depth,13417
+137,Mac Jones,QB,33,SF,28,2857,12.8,47,,D — Flex / depth,7527
+138,Pat Freiermuth,TE,22,PIT,28,2852,-3.3,24,,D — Flex / depth,7600
+139,Jake Ferguson,TE,23,DAL,27,2833,-2.6,-14,Questionable,D — Flex / depth,8110
+140,Germie Bernard,WR,46,PIT,23,2833,-11.9,-96,,D — Flex / depth,13274
+141,Mason Taylor,TE,24,NYJ,22,2823,2.8,47,,D — Flex / depth,12498
+142,Pat Bryant,WR,47,DEN,24,2790,13.8,289,,E — Bench asset,12492
+143,Oronde Gadsden,TE,25,LAC,23,2779,-3.3,-1,,E — Bench asset,12493
+144,Geno Smith,QB,34,NYJ,36,2771,0.5,-35,,E — Bench asset,1373
+145,Adonai Mitchell,WR,48,NYJ,24,2761,-1.2,-2,,E — Bench asset,11625
+146,Kaelon Black,RB,39,SF,25,2758,-2.3,-15,,E — Bench asset,13414
+147,Carson Beck,QB,35,ARI,24,2685,-14.9,-39,Questionable,E — Bench asset,13272
+148,Khalil Shakir,WR,49,BUF,26,2676,1.6,65,,E — Bench asset,8134
+149,Alec Pierce,WR,50,IND,26,2676,-0.9,-13,IR,E — Bench asset,8142
+150,Woody Marks,RB,40,HOU,25,2650,-2.4,125,,E — Bench asset,12474
+151,Brian Thomas Jr.,WR,51,JAX,24,2609,-5.3,-25,,E — Bench asset,11631
+152,Hunter Henry,TE,26,NE,32,2606,-7.2,-33,,E — Bench asset,3214
+153,Tyler Allgeier,RB,41,ARI,26,2601,-2.5,19,,E — Bench asset,8132
+154,Jakobi Meyers,WR,52,JAX,30,2586,4.4,53,,E — Bench asset,5947
+155,DK Metcalf,WR,53,PIT,29,2586,-10.4,9,,E — Bench asset,5846
+156,Juwan Johnson,TE,27,NO,30,2581,-10.7,50,,E — Bench asset,7002
+157,Ted Hurst III,WR,54,TB,22,2572,16.8,41,,E — Bench asset,13317
+158,Kyler Murray,QB,36,MIN,29,2547,-12.6,-22,,E — Bench asset,5849
+159,Dallas Goedert,TE,28,PHI,31,2528,-12.7,-148,Out,E — Bench asset,5022
+160,Stefon Diggs,WR,55,WAS,33,2526,-1.8,-84,,E — Bench asset,2449
+161,Gunnar Helm,TE,29,TEN,24,2525,6.7,63,,E — Bench asset,12502
+162,Deebo Samuel Sr.,WR,56,SF,30,2521,2.2,-59,Questionable,E — Bench asset,5872
+163,Drew Allar,QB,37,PIT,22,2480,2.9,16,,E — Bench asset,13289
+164,Dylan Sampson,RB,42,CLE,22,2474,3.1,86,,E — Bench asset,12469
+165,Jacoby Brissett,QB,38,BAL,34,2463,-10.4,-86,,E — Bench asset,3257
+166,Xavier Worthy,WR,57,KC,23,2457,-4.9,-30,,E — Bench asset,11624
+167,Ja'Kobi Lane,WR,58,BAL,22,2450,-3.2,-22,,E — Bench asset,13293
+168,Mike Washington Jr.,RB,43,LV,23,2449,-6.2,-50,,E — Bench asset,13305
+169,Mark Andrews,TE,30,BAL,31,2445,2.6,-97,,E — Bench asset,5012
+170,Wan'Dale Robinson,WR,59,TEN,25,2445,-7.1,-8,IR,E — Bench asset,8126
+171,Jayden Higgins,WR,60,HOU,24,2441,-1.7,26,IR,E — Bench asset,12484
+172,Romeo Doubs,WR,61,NE,26,2428,-1.8,53,,E — Bench asset,8121
+173,Tre Tucker,WR,62,LV,25,2426,-6.4,26,,E — Bench asset,10213
+174,Malik Washington,WR,63,MIA,25,2421,-8.6,-29,IR,E — Bench asset,11610
+175,Chris Bell,WR,64,MIA,22,2408,-0.8,45,,E — Bench asset,13311
+176,Darnell Washington,TE,31,PIT,25,2401,-9.0,31,,E — Bench asset,9479
+177,Terry McLaurin,WR,65,WAS,31,2381,1.6,35,IR,E — Bench asset,5927
+178,David Montgomery,RB,44,HOU,29,2378,0.4,-95,IR,E — Bench asset,5892
+179,Max Klare,TE,32,LAR,23,2368,13.5,48,,E — Bench asset,13278
+180,Elic Ayomanor,WR,66,TEN,23,2360,14.0,20,,E — Bench asset,12499
+181,Cade Otton,TE,33,TB,27,2357,5.3,113,,E — Bench asset,8111
+182,Dalton Schultz,TE,34,HOU,30,2355,-2.5,-101,,E — Bench asset,5001
+183,Tank Dell,WR,67,HOU,27,2344,-9.8,-61,,E — Bench asset,9502
+184,Chris Rodriguez Jr.,RB,45,JAX,27,2334,4.2,-143,,E — Bench asset,10219
+185,Rico Dowdle,RB,46,PIT,28,2314,-8.1,-70,,E — Bench asset,7021
+186,Tre' Harris,WR,68,LAC,24,2306,3.9,4,Out,E — Bench asset,12509
+187,Daniel Jones,QB,39,ATL,29,2293,-22.6,91,,E — Bench asset,5870
+188,Seth McGowan,RB,47,IND,25,2281,-1.7,32,,E — Bench asset,13424
+189,Quentin Johnston,WR,69,LAC,25,2280,-2.8,92,,E — Bench asset,9754
+190,Chimere Dike,WR,70,TEN,25,2278,26.7,32,IR,E — Bench asset,12540
+191,Jordan Mason,RB,48,MIN,27,2271,0.5,6,,E — Bench asset,8408
+192,Ryan Flournoy,WR,71,DAL,27,2263,-6.4,-65,,E — Bench asset,11783
+193,Ricky Pearsall,WR,72,SF,26,2262,2.1,-24,IR,E — Bench asset,11638
+194,Jaylin Noel,WR,73,HOU,24,2239,-4.0,-6,IR,E — Bench asset,12536
+195,Jonathon Brooks,RB,49,CAR,23,2236,-1.5,8,,E — Bench asset,11583
+196,Keon Coleman,WR,74,BUF,23,2231,-11.6,-67,,E — Bench asset,11637
+197,Jayden Reed,WR,75,GB,26,2220,-1.9,25,IR,E — Bench asset,10222
+198,Jalen Milroe,QB,40,SEA,24,2195,7.0,-51,,E — Bench asset,12510
+199,Xavier Hutchinson,WR,76,HOU,26,2194,14.9,60,,E — Bench asset,10218
+200,Mike Gesicki,TE,35,CIN,31,2188,-4.2,-50,,E — Bench asset,4993
+201,Jalon Daniels,QB,41,TB,24,2180,-3.4,-50,,E — Bench asset,13425
+202,Aaron Jones Sr.,RB,50,MIN,32,2161,1.9,2,,E — Bench asset,4199
+203,Devaughn Vele,WR,77,NO,29,2161,-2.9,5,,E — Bench asset,11834
+204,Greg Dulcich,TE,36,MIA,26,2159,0.1,-86,,E — Bench asset,8172
+205,Jack Bech,WR,78,LV,23,2157,25.4,-34,Questionable,E — Bench asset,12483
+206,Josh Cameron,WR,79,JAX,23,2153,36.4,5,,E — Bench asset,13394
+207,Isaac TeSlaa,WR,80,DET,24,2136,-1.2,-28,,E — Bench asset,12535
+208,Kenny Gainwell,RB,51,TB,27,2093,-11.5,-146,IR,E — Bench asset,7567
+209,Konata Mumpfield,WR,81,LAR,24,2089,18.2,7,,E — Bench asset,12718
+210,Cyrus Allen,WR,82,KC,23,2087,7.5,16,,E — Bench asset,13413
+211,DeMario Douglas,WR,83,NE,26,2067,-13.6,-108,Questionable,E — Bench asset,9501
+212,Dontayvion Wicks,WR,84,PHI,25,2043,-8.9,-34,IR,E — Bench asset,9486
+213,Brandon Aiyuk,WR,85,WAS,28,2016,49.2,3,,E — Bench asset,6803
+214,Kayshon Boutte,WR,86,HOU,24,2008,-3.7,-47,,E — Bench asset,9504
+215,Nicholas Singleton,RB,52,TEN,22,2002,1.5,42,,E — Bench asset,13288
+216,Tank Bigsby,RB,53,PHI,24,2000,4.3,7,,E — Bench asset,9225
+217,Dawson Knox,TE,37,BUF,30,1998,-7.6,348,,E — Bench asset,5906
+218,Justice Hill,RB,54,BAL,29,1991,23.1,19,,E — Bench asset,5995
+219,Cade Klubnik,QB,42,NYJ,23,1988,-7.1,-58,,E — Bench asset,13303
+220,Colby Parkinson,TE,38,LAR,27,1987,-4.1,10,,E — Bench asset,6865
+221,Mason Rudolph,QB,43,PIT,31,1978,32866.7,46,,E — Bench asset,4972
+222,Brian Robinson Jr.,RB,55,ATL,27,1975,-8.2,-40,IR,E — Bench asset,8154
+223,Zachariah Branch,WR,87,ATL,22,1943,2.3,7,,E — Bench asset,13320
+224,Sam Roush,TE,39,CHI,23,1927,59.1,51,,E — Bench asset,13322
+225,Elijah Arroyo,TE,40,SEA,23,1924,-6.7,-55,IR,E — Bench asset,12521
+226,Zavion Thomas,WR,88,CHI,22,1911,16.7,32,,E — Bench asset,13411
+227,Michael Pittman Jr.,WR,89,PIT,29,1908,-3.4,-51,,E — Bench asset,6819
+228,Rachaad White,RB,56,WAS,27,1904,-20.6,-155,,E — Bench asset,8136
+229,Jalen McMillan,WR,90,TB,25,1903,-2.0,20,,E — Bench asset,11618
+230,Kyle McCord,QB,44,MIA,24,1897,-6.4,-77,,E — Bench asset,12494
+231,Darren Waller,TE,41,CAR,34,1897,-4.0,-27,Doubtful,E — Bench asset,2505
+232,Keaton Mitchell,RB,57,LAC,24,1887,-8.6,-9,,E — Bench asset,9511
+233,Cole Kmet,TE,42,CHI,27,1885,-0.8,-7,IR,E — Bench asset,6826
+234,Roman Wilson,WR,91,PIT,25,1879,-11.5,-21,,E — Bench asset,11630
+235,Deshaun Watson,QB,45,CLE,31,1871,-40.7,-91,IR,E — Bench asset,4017
+236,Sione Vaki,RB,58,DET,25,1865,24.0,150,Out,E — Bench asset,11729
+237,Audric Estime,RB,59,NO,23,1851,4.3,179,,E — Bench asset,11579
+238,Oscar Delp,TE,43,NO,23,1838,-2.0,-76,,E — Bench asset,13319
+239,Kaleb Johnson,RB,60,GB,23,1832,-12.0,-105,,E — Bench asset,12504
+240,Tommy Tremble,TE,44,CAR,26,1831,9.2,107,,E — Bench asset,7694
+241,Kevin Coleman Jr.,WR,92,MIA,23,1827,2.2,-12,,E — Bench asset,13338
+242,Jaylen Wright,RB,61,MIA,23,1824,8.2,107,,E — Bench asset,11643
+243,Jerry Jeudy,WR,93,CLE,27,1823,9.4,9,,E — Bench asset,6783
+244,Emanuel Wilson,RB,62,SEA,27,1822,8.2,54,,E — Bench asset,11435
+245,Rashid Shaheed,WR,94,SEA,28,1817,-6.7,24,,E — Bench asset,8676
+246,Chris Godwin Jr.,WR,95,TB,30,1806,-9.2,-50,,E — Bench asset,4037
+247,Will Howard,QB,46,PIT,25,1789,12.4,51,,E — Bench asset,12511
+248,Tyjae Spears,RB,63,TEN,25,1784,-10.2,-9,IR,E — Bench asset,9508
+249,Chris Brazzell II,WR,96,CAR,23,1773,5.8,27,IR,E — Bench asset,13353
+250,Tyler Higbee,TE,45,LAR,33,1772,-3.3,49,,E — Bench asset,3271
+251,Courtland Sutton,WR,97,DEN,31,1772,-19.2,-179,,E — Bench asset,5045
+252,J.K. Dobbins,RB,64,JAX,27,1767,-15.9,-32,,E — Bench asset,6806
+253,Elijah Sarratt,WR,98,BAL,23,1766,0.5,-43,,E — Bench asset,13268
+254,Tory Horton,WR,99,SEA,24,1763,-5.2,-30,,E — Bench asset,12497
+255,Keenan Allen,WR,100,SF,34,1727,-3.0,38,,E — Bench asset,1479
+256,Kimani Vidal,RB,65,LAC,25,1720,-11.9,-51,Out,E — Bench asset,11647
+257,Tez Johnson,WR,101,TB,24,1707,-3.0,-33,,E — Bench asset,12485
+258,Troy Franklin,WR,102,DEN,23,1695,-4.1,-23,,E — Bench asset,11627
+259,Tanner McKee,QB,47,PHI,26,1686,13.2,285,,E — Bench asset,9230
+260,David Njoku,TE,46,LAC,30,1677,2.6,83,,F — Stash,4033
+261,Noah Gray,TE,47,KC,27,1676,2.3,-17,,F — Stash,7828
+262,Kyle Williams,WR,103,NE,24,1672,-11.7,-80,,F — Stash,12547
+263,Evan Engram,TE,48,DEN,32,1665,0.0,-48,,F — Stash,4066
+264,Savion Williams,WR,104,GB,25,1664,-2.0,-15,,F — Stash,12482
+265,Rashod Bateman,WR,105,BAL,27,1652,-1.4,-53,,F — Stash,7571
+266,Tyrone Tracy Jr.,RB,66,NYG,27,1608,2.0,29,,F — Stash,11655
+267,MarShawn Lloyd,RB,67,GB,25,1605,-10.9,-42,,F — Stash,11581
+268,Demond Claiborne,RB,68,MIN,23,1599,1.9,-7,IR,F — Stash,13347
+269,Tyson Bagent,QB,48,CHI,26,1589,-1.0,-30,,F — Stash,11256
+270,Sean Tucker,RB,69,TB,25,1588,1.7,-49,,F — Stash,9506
+271,Jordan Watkins,WR,106,SF,24,1582,-8.9,-27,,F — Stash,12634
+272,Justin Fields,QB,49,KC,27,1579,2.1,-6,,F — Stash,7591
+273,Tyquan Thornton,WR,107,KC,26,1576,-2.7,-26,IR,F — Stash,8188
+274,Theo Johnson,TE,49,NYG,25,1573,-22.9,25,,F — Stash,11597
+275,Kaytron Allen,RB,70,MIA,23,1555,2.9,42,,F — Stash,13405
+276,Erick All Jr.,TE,50,CIN,26,1539,2.6,17,IR,F — Stash,11592
+277,Corey Kiner,RB,71,NE,24,1534,-10.9,-46,,F — Stash,12491
+278,Marcus Mariota,QB,50,WAS,33,1529,2.5,-42,,F — Stash,2307
+279,Samaje Perine,RB,72,CIN,31,1525,25.8,-37,Questionable,F — Stash,4147
+280,Isiah Pacheco,RB,73,DET,27,1521,15.1,150,Out,F — Stash,8205
+281,Matt Hibner,TE,51,BAL,24,1520,4.3,45,,F — Stash,13324
+282,Darius Cooper,WR,108,PHI,25,1515,-2.6,15,Out,F — Stash,13150
+283,Devin Neal,RB,74,WAS,23,1511,-0.7,9,,F — Stash,12476
+284,Will Shipley,RB,75,PHI,24,1506,11.1,-40,,F — Stash,11577
+285,Jameis Winston,QB,51,NYG,32,1504,-1.5,8,,F — Stash,2306
+286,Jake Tonges,TE,52,SF,27,1502,-1.4,16,IR,F — Stash,8698
+287,Jalen Nailor,WR,109,LV,27,1499,-6.8,-23,,F — Stash,8180
+288,Marvin Mims Jr.,WR,110,DEN,24,1493,-7.0,1,,F — Stash,9494
+289,Jaylin Lane,WR,111,WAS,24,1490,-20.6,-51,IR,F — Stash,12641
+290,Skyler Bell,WR,112,BUF,24,1487,-1.5,5,,F — Stash,13402
+291,Trevor Etienne,RB,76,CAR,22,1484,-5.1,0,,F — Stash,12531
+292,Raheim Sanders,RB,77,CLE,24,1472,7.4,-84,,F — Stash,12472
+293,Kendre Miller,RB,78,DAL,24,1471,-9.3,-7,,F — Stash,9757
+294,Alvin Kamara,RB,79,NO,31,1461,-14.1,-41,,F — Stash,4035
+295,Dohnte Meyers,WR,113,CIN,26,1458,0.7,-68,,F — Stash,13264
+296,Adam Randall,RB,80,BAL,22,1444,-3.3,-10,,F — Stash,13302
+297,Efton Chism III,WR,114,NE,25,1436,-11.1,-24,,F — Stash,12542
+298,Jalen Royals,WR,115,KC,23,1434,0.1,-12,IR,F — Stash,12505
+299,Bryce Lance,WR,116,NO,24,1433,-6.0,1,,F — Stash,13420
+300,Jordan James,RB,81,SF,22,1409,-2.2,4,,F — Stash,12467
+301,DJ Giddens,RB,82,IND,23,1403,-4.9,-26,,F — Stash,12471
+302,Jahan Dotson,WR,117,ATL,26,1398,-8.0,-47,,F — Stash,8119
+303,Ray Davis,RB,83,BUF,27,1385,-9.9,-55,,F — Stash,11575
+304,Devin Singletary,RB,84,NYG,29,1369,-7.2,-122,,F — Stash,6130
+305,Trey Benson,RB,85,ARI,24,1366,2.6,-7,IR,F — Stash,11589
+306,Joshua Palmer,WR,118,BUF,27,1355,-7.8,-21,IR,F — Stash,7670
+307,Cooper Kupp,WR,119,SEA,33,1346,-5.3,-144,,F — Stash,4039
+308,Marlin Klein,TE,53,HOU,24,1340,18.8,37,Out,F — Stash,13307
+309,Isaiah Davis,RB,86,NYJ,24,1338,-7.1,-30,,F — Stash,11571
+310,Andrei Iosivas,WR,120,CIN,27,1331,17.2,16,,F — Stash,10226
+311,Mack Hollins,WR,121,NE,33,1330,1.7,-33,,F — Stash,4177
+312,Luke Musgrave,TE,54,GB,26,1328,-17.7,-311,PUP,F — Stash,9481
+313,Tyler Huntley,QB,52,BAL,28,1324,-12.6,-31,IR,F — Stash,7083
+314,Reggie Virgil,WR,122,ARI,22,1308,18.9,191,,F — Stash,13297
+315,Garrett Nussmeier,QB,53,KC,24,1307,-4.4,-4,,F — Stash,13404
+316,Isaiah Bond,WR,123,CLE,22,1305,-7.4,-29,,F — Stash,12503
+317,Jarquez Hunter,RB,87,FA,23,1300,-1.3,-13,,F — Stash,11569
+318,Jalen Tolbert,WR,124,MIA,27,1297,-1.5,-42,,F — Stash,8117
+319,CJ Daniels,WR,125,LAR,24,1292,5.6,-15,,F — Stash,13270
+320,LeQuint Allen Jr.,RB,88,JAX,22,1291,-19.1,-27,,F — Stash,12544
+321,Tua Tagovailoa,QB,54,FA,28,1284,-14.9,-46,,F — Stash,6768
+322,Deion Burks,WR,126,IND,23,1284,-1.5,-14,,F — Stash,13333
+323,Noah Fant,TE,55,NO,29,1275,-7.5,-34,,F — Stash,5857
+324,Riley Leonard,QB,55,IND,24,1272,-1.2,-51,,F — Stash,12470
+325,Tai Felton,WR,127,MIN,23,1248,5.9,21,,F — Stash,12496
+326,Justin Joly,TE,56,MIA,22,1236,-3.7,59,,F — Stash,13400
+327,Roschon Johnson,RB,89,CHI,25,1234,-14.0,-324,,F — Stash,10235
+328,Isaiah Williams,WR,128,NYJ,25,1225,16.9,-6,,F — Stash,11608
+329,Tutu Atwell,WR,129,LAR,27,1224,-9.1,-12,,F — Stash,7562
+330,Dont'e Thornton Jr.,WR,130,LV,24,1212,-5.6,-1,,F — Stash,12541
+331,Xavier Legette,WR,131,CAR,25,1209,-14.1,-32,IR,F — Stash,11626
+332,Aaron Rodgers,QB,56,FA,42,1208,-52.3,-193,,F — Stash,96
+333,Malachi Corley,WR,132,CLE,24,1203,1.3,-5,,F — Stash,11617
+334,Kalif Raymond,WR,133,CHI,32,1202,-16.4,-49,,F — Stash,3634
+335,Taylen Green,QB,57,CLE,24,1201,1.7,28,,F — Stash,13306
+336,KeAndre Lambert-Smith,WR,134,LAC,25,1200,20.6,-50,,F — Stash,12670
+337,Cedric Tillman,WR,135,NO,26,1199,-1.0,1,,F — Stash,10444
+338,Malik Davis,RB,90,DAL,28,1198,22.9,-17,IR,F — Stash,8800
+339,Darnell Mooney,WR,136,NYG,29,1165,-6.9,19,Out,F — Stash,7090
+340,Jimmy Horn Jr.,WR,137,CLE,24,1148,1.2,3,,F — Stash,12523
+341,Jauan Jennings,WR,138,FA,29,1145,-18.2,-86,,F — Stash,7049
+342,Barion Brown,WR,139,NO,23,1145,-3.5,4,Out,F — Stash,13533
+343,Charlie Kolar,TE,57,LAC,27,1138,-1.5,-293,,F — Stash,8127
+344,Tyler Goodson,RB,91,DAL,26,1107,-12.4,-5,IR,F — Stash,8207
+345,Eli Heidenreich,RB,92,PIT,23,1100,-5.2,-10,,F — Stash,13423
+346,Rasheen Ali,RB,93,BAL,25,1093,-5.6,-39,,F — Stash,11570
+347,Brashard Smith,RB,94,KC,23,1079,-5.8,13,IR,F — Stash,12455
+348,Chris Brooks,RB,95,GB,26,1065,0.3,6,,F — Stash,11370
+349,Brenen Thompson,WR,140,LAC,23,1064,-22.8,-7,IR,F — Stash,13380
+350,Dameon Pierce,RB,96,CHI,26,1053,-16.2,-4,,F — Stash,8129
+351,Michael Trigg,TE,58,DAL,24,1052,-3.3,-249,,F — Stash,13401
+352,George Holani,RB,97,SEA,26,1049,-14.9,-15,IR,F — Stash,12048
+353,Dillon Gabriel,QB,58,CLE,25,1036,-1.8,11,,F — Stash,12486
+354,Will Kacmarek,TE,59,MIA,23,1035,-1.1,30,,F — Stash,13434
+355,Jaydon Blue,RB,98,NO,22,1033,-4.6,-263,,F — Stash,12457
+356,Tahj Brooks,RB,99,CIN,24,1020,-3.7,-259,,F — Stash,12543
+357,Kendrick Bourne,WR,141,ARI,31,1018,-19.8,-49,IR,F — Stash,4454
+358,Jack Strand,QB,59,ATL,22,1003,-0.4,-177,,F — Stash,13602
+359,Christian Kirk,WR,142,SF,30,1000,-16.0,-14,IR,F — Stash,4950
+360,Colbie Young,WR,143,CIN,24,995,6.2,8,,F — Stash,13477
+361,Olamide Zaccheaus,WR,144,ATL,29,985,-5.4,-23,,F — Stash,6271
+362,Malik Benson,WR,145,LV,24,979,-3.4,0,,F — Stash,13329
+363,Demarcus Robinson,WR,146,SF,32,968,4.6,-41,,F — Stash,3286
+364,Tanner Koziol,TE,60,JAX,22,961,10.3,40,,F — Stash,13408
+365,Jahdae Walker,WR,147,CHI,24,953,-1.0,45,,F — Stash,13079
+366,Jonnu Smith,TE,61,GB,31,942,-13.9,-30,,F — Stash,4144
+367,Tyreek Hill,WR,148,FA,31,926,-21.7,-70,Suspended,F — Stash,3321
+368,Davis Mills,QB,60,HOU,28,909,0.4,17,,F — Stash,7585
+369,Calvin Ridley,WR,149,TEN,31,869,-3.0,-34,,F — Stash,4981
+370,Austin Ekeler,RB,100,WAS,31,862,-5.6,-48,,F — Stash,4663
+371,James Conner,RB,101,ARI,31,857,-15.0,-43,IR,F — Stash,4137
+372,J'Mari Taylor,RB,102,JAX,24,834,-21.3,14,,F — Stash,13348
+373,Joe Flacco,QB,61,CIN,41,754,1025.4,465,,F — Stash,19
+374,Michael Carter,RB,103,TEN,27,719,-3.6,33,,F — Stash,7607
+375,Phil Mafah,RB,104,NYG,24,693,2.1,32,,F — Stash,12738
+376,CJ Donaldson,RB,105,NO,22,670,1710.8,69,IR,F — Stash,13277
+377,Miller Moss,QB,62,FA,24,499,0.0,0,,F — Stash,13310
+378,Ricky White III,WR,150,SEA,24,499,0.0,0,,F — Stash,12475
+379,Jamari Thrash,WR,151,TEN,25,499,-15.1,-81,,F — Stash,11633
+380,Jerome Ford,RB,106,ARI,27,499,-37.6,-219,,F — Stash,8143
+381,Brock Lampe,RB,107,BUF,23,499,0.0,0,,F — Stash,12983
+382,Marquise Brown,WR,152,FA,29,499,-53.3,0,,F — Stash,5848
+383,Dylan Drummond,WR,153,ATL,26,499,0.0,0,,F — Stash,11474
+384,Kyrese Rowan,WR,154,NO,25,499,0.0,0,,F — Stash,13208
+385,Najee Harris,RB,108,FA,28,499,0.0,-309,,F — Stash,7528
+386,Cam Grandy,TE,62,CIN,27,480,0.0,0,,F — Stash,12062
+387,Carlos Washington Jr.,RB,109,MIA,27,480,0.0,0,,F — Stash,11186
+388,Nick Kallerup,TE,63,SEA,25,477,0.0,0,,F — Stash,13151
+389,Ben VanSumeren,RB,110,KC,26,475,0.0,0,IR,F — Stash,11273
+390,Odell Beckham Jr.,WR,155,MIN,34,473,491.2,393,,F — Stash,2078
+391,Mark Redman,TE,64,GB,24,443,0.0,0,,F — Stash,13013
+392,Jelani Woods,TE,65,NYJ,28,431,0.0,0,,F — Stash,8219
+393,Nick Chubb,RB,111,FA,30,418,0.0,0,,F — Stash,4988
+394,Sterling Shepard,WR,156,NYJ,33,407,0.0,0,,F — Stash,3200
+395,Coleman Owen,WR,157,GB,25,369,0.0,0,,F — Stash,12829
+396,DeAndre Carter,WR,158,DET,33,304,0.0,0,Questionable,F — Stash,2750
+397,Nikola Kalinic,TE,66,CHI,29,276,0.0,0,IR,F — Stash,8107
+398,Camden Brown,WR,159,DAL,22,89,102.3,7,,F — Stash,13726
+399,Pierre Strong Jr.,RB,112,PIT,28,57,-63.0,0,,F — Stash,8116
+400,Darius Slayton,WR,160,FA,29,33,0.0,0,,F — Stash,6149
+401,DeeJay Dallas,RB,113,MIN,28,21,0.0,0,,F — Stash,6931
