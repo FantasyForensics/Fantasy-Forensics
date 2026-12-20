@@ -32270,5 +32270,237 @@ window.MS_FROZEN_ROS = {"10214":{"rec":0.793,"rec_td":0.07,"rec_yds":6.943},"102
   })();
 </script>
 
+<!-- Share trigger prompt (Eric, Dec 19, 2026): subtle, dismissible
+     toast at the moment of delight — after a calculator grade, and
+     after a league connects and Command Center first loads. Overlay
+     only, never reflows content; frequency-capped in localStorage;
+     defensive JS so a prompt bug can never break a render or click. -->
+<style>
+  .ffsp {
+    position: fixed; z-index: 240; right: 18px; bottom: 18px;
+    width: min(380px, calc(100vw - 24px)); box-sizing: border-box;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 12px 12px 16px; border-radius: 16px;
+    background: rgba(16, 15, 38, .94); color: var(--ink);
+    border: 1px solid rgba(198, 255, 0, .35);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 24px rgba(198, 255, 0, .10);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    font-family: inherit; opacity: 0; transform: translateY(14px);
+    transition: opacity .26s ease, transform .32s cubic-bezier(.2, 1.2, .35, 1);
+    pointer-events: none;
+  }
+  .ffsp.ffsp-in { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .ffsp-txt { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .ffsp-go {
+    flex: none; min-height: 44px; padding: 9px 16px; border-radius: 999px;
+    border: 1px solid var(--accent); background: var(--accent); color: #0a0a1a;
+    font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .ffsp-go:hover { box-shadow: 0 0 16px rgba(198, 255, 0, .40); }
+  .ffsp-x {
+    flex: none; width: 44px; height: 44px; margin: -6px -6px -6px 0;
+    border: 0; border-radius: 999px; background: transparent;
+    color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .ffsp-x:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
+  .ffsp-go:focus-visible, .ffsp-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 640px) {
+    /* Sit above the fixed phone bottom bar (~66px + safe area). */
+    .ffsp { left: 12px; right: 12px; width: auto; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ffsp { transition: none !important; transform: none; }
+  }
+</style>
+<script>
+  /* Share trigger prompt (Eric, Dec 19, 2026). Caps: once per
+     session, once per 7 days per trigger type, permanent stop after
+     a share or 3 dismissals. Never mid-task (typing, dialog open,
+     connect flow), never before value is delivered. */
+  (function () {
+    "use strict";
+    var LS_KEY = "ff_share_prompt_v1";
+    var SS_KEY = "ff_share_prompt_session";
+    var WEEK = 7 * 24 * 60 * 60 * 1000;
+    var toast = null, toastType = null, expireTimer = 0;
+    var gradeTimer = 0, connectTimer = 0;
+    var calcTouched = false, pageTouched = false, connectArmed = false;
+
+    function safe(fn) { try { return fn(); } catch (e) { return undefined; } }
+    function state() {
+      var s = safe(function () { return JSON.parse(localStorage.getItem(LS_KEY) || "null"); });
+      if (!s || typeof s !== "object") s = {};
+      if (typeof s.dismissals !== "number") s.dismissals = 0;
+      if (!s.last || typeof s.last !== "object") s.last = {};
+      return s;
+    }
+    function save(s) { safe(function () { localStorage.setItem(LS_KEY, JSON.stringify(s)); }); }
+    function ga(name, type) {
+      safe(function () { if (typeof gtag === "function") gtag("event", name, { share_type: type }); });
+    }
+    function busy() {
+      if (document.hidden) return true;
+      var ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || "")) return true;
+      if (ae && ae.isContentEditable) return true;
+      var overlays = document.querySelectorAll(".slp-overlay, .share-modal, #story-modal");
+      for (var i = 0; i < overlays.length; i++) {
+        var o = overlays[i];
+        if (!o.hidden && o.offsetParent !== null) return true;
+        if (!o.hidden && getComputedStyle(o).display !== "none" && o.getClientRects().length) return true;
+      }
+      return false;
+    }
+    function eligible(type) {
+      var s = state();
+      if (s.shared || s.dismissals >= 3) return false;
+      if (safe(function () { return sessionStorage.getItem(SS_KEY); })) return false;
+      if (s.last[type] && Date.now() - s.last[type] < WEEK) return false;
+      if (toast) return false;
+      return true;
+    }
+    function hide(countDismissal) {
+      if (!toast) return;
+      var t = toast, type = toastType;
+      toast = null; toastType = null;
+      clearTimeout(expireTimer);
+      t.classList.remove("ffsp-in");
+      setTimeout(function () { safe(function () { t.remove(); }); }, 320);
+      if (countDismissal) {
+        var s = state(); s.dismissals += 1; save(s);
+        ga("share_prompt_dismissed", type);
+      }
+    }
+    function show(type, text, action) {
+      if (!eligible(type) || busy()) return false;
+      var s = state(); s.last[type] = Date.now(); save(s);
+      safe(function () { sessionStorage.setItem(SS_KEY, type); });
+      toast = document.createElement("div");
+      toast.className = "ffsp";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-label", text);
+      var txt = document.createElement("span");
+      txt.className = "ffsp-txt"; txt.textContent = text;
+      var go = document.createElement("button");
+      go.type = "button"; go.className = "ffsp-go"; go.textContent = "Share";
+      go.setAttribute("aria-label", text);
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "ffsp-x"; x.textContent = "×";
+      x.setAttribute("aria-label", "Dismiss share prompt");
+      toast.appendChild(txt); toast.appendChild(go); toast.appendChild(x);
+      document.body.appendChild(toast);
+      toastType = type;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { if (toast) toast.classList.add("ffsp-in"); });
+      });
+      ga("share_prompt_shown", type);
+      x.addEventListener("click", function () { hide(true); });
+      go.addEventListener("click", function () {
+        ga("share_prompt_clicked", type);
+        var st = state(); st.shared = true; save(st);
+        hide(false);
+        safe(action);
+      });
+      /* Quiet auto-expire: not a dismissal, just gets out of the way. */
+      expireTimer = setTimeout(function () { hide(false); }, 16000);
+      return true;
+    }
+    document.addEventListener("keydown", function (e) {
+      pageTouched = true;
+      if (e.key === "Escape" && toast) hide(true);
+    }, true);
+    document.addEventListener("pointerdown", function () { pageTouched = true; }, { passive: true, capture: true });
+    /* Navigating away retires the prompt without counting a dismissal. */
+    document.addEventListener("click", function (e) {
+      safe(function () {
+        if (toast && e.target.closest && e.target.closest("#site-main [data-nav], #site-main [data-pnav], .subnav button")) hide(false);
+      });
+    }, true);
+
+    /* ---- Trigger A: calculator grade shown (user-built trade) ---- */
+    function gradeReady() {
+      var tab = document.getElementById("tab-trades");
+      var v = document.getElementById("verdict");
+      return !!(calcTouched && tab && tab.classList.contains("active") &&
+        v && document.getElementById("share-verdict") &&
+        document.getElementById("copy-trade-link"));
+    }
+    function scheduleGrade() {
+      clearTimeout(gradeTimer);
+      if (!gradeReady() || !eligible("grade")) return;
+      gradeTimer = setTimeout(function () {
+        safe(function () {
+          if (!gradeReady()) return;
+          show("grade", "Send this grade to your league chat", function () {
+            if (typeof window.shareVerdictImage === "function") window.shareVerdictImage();
+            else {
+              var cl = document.getElementById("copy-trade-link");
+              if (cl) cl.click();
+            }
+          });
+        });
+      }, 2200);
+    }
+    safe(function () {
+      var trades = document.getElementById("tab-trades");
+      if (!trades) return;
+      trades.addEventListener("pointerdown", function () { calcTouched = true; }, { passive: true });
+      trades.addEventListener("keydown", function () { calcTouched = true; });
+      trades.addEventListener("change", function () { calcTouched = true; scheduleGrade(); });
+      var v = document.getElementById("verdict");
+      if (v && typeof MutationObserver === "function") {
+        new MutationObserver(function () { safe(scheduleGrade); })
+          .observe(v, { childList: true, subtree: false });
+      }
+    });
+
+    /* ---- Trigger B: league connected, Command Center first load ---- */
+    function connectReady() {
+      if (!pageTouched || window.GUEST_MODE) return false;
+      var tab = document.getElementById("tab-command");
+      var out = document.getElementById("cc-out");
+      if (!tab || !tab.classList.contains("active") || !out) return false;
+      if (out.querySelector(".cc-loading")) return false;
+      return (out.textContent || "").trim().length > 200 &&
+        typeof window.sharePowerImage === "function";
+    }
+    function scheduleConnect() {
+      if (connectArmed || !eligible("connect")) return;
+      if (!connectReady()) return;
+      connectArmed = true;
+      connectTimer = setTimeout(function () {
+        safe(function () {
+          if (!connectReady()) { connectArmed = false; return; }
+          if (!show("connect", "Send your league's power rankings to the league chat", function () {
+            window.sharePowerImage();
+          })) connectArmed = false;
+        });
+      }, 3000);
+    }
+    safe(function () {
+      var out = document.getElementById("cc-out");
+      var tab = document.getElementById("tab-command");
+      if (typeof MutationObserver === "function") {
+        if (out) new MutationObserver(function () { safe(scheduleConnect); })
+          .observe(out, { childList: true, subtree: true });
+        if (tab) new MutationObserver(function () { safe(scheduleConnect); })
+          .observe(tab, { attributes: true, attributeFilter: ["class"] });
+      }
+      document.addEventListener("pointerdown", function () {
+        setTimeout(function () { safe(scheduleConnect); }, 50);
+      }, { passive: true });
+    });
+
+    /* Test hooks (probe only; harmless in production). */
+    window.__ffSharePrompt = {
+      state: state,
+      eligible: eligible,
+      showing: function () { return toastType; },
+      _show: show,
+      _hide: hide
+    };
+  })();
+</script>
+
 </body>
 </html>
