@@ -86,6 +86,33 @@
         gtag('js', new Date());
         gtag('config', 'G-0LN6ZHJN6C');
       }
+      /* Funnel analytics (Dec 19, 2026): one helper for funnel events.
+         Consent Mode above governs cookies (denied = cookieless ping,
+         no identifiers stored); the owner opt-out silences these too.
+         Params are buckets/classes only — never usernames, league IDs,
+         league names, emails, or player names. */
+      window.ffFunnel = function (name, params) {
+        try {
+          if (window.__ffGaOff) return;
+          if (typeof gtag === 'function') gtag('event', name, params || {});
+        } catch (e) { /* analytics never blocks the tools */ }
+      };
+      /* Landing: GA4's page_view already carries utm/referrer; this
+         adds the entry shape (shared trade link vs plain landing) so
+         connect conversion can be split by entry type. Referrer host
+         only, never the full referring URL. */
+      try {
+        var ffEntry = { entry_path: location.pathname || '/',
+          has_trade_link: /(?:^#|[#&])trade=/.test(location.hash || '') ? 'yes' : 'no' };
+        var ffRef = '';
+        try { ffRef = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+        if (ffRef && ffRef !== location.hostname) ffEntry.referrer_host = ffRef;
+        var ffUtm = new URLSearchParams(location.search);
+        ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+          var v = ffUtm.get(k); if (v) ffEntry[k] = String(v).slice(0, 80);
+        });
+        window.ffFunnel('landing_view', ffEntry);
+      } catch (e) {}
     </script>
     <script>
       /* Entry scroll position (Eric, 2026-10-23): a fresh entry must
@@ -7394,8 +7421,34 @@ body.ff-sheet-mode.pdoc-full #sheetOrder:not(:empty){page-break-before:always}
          itself plus the six promoted sections — keeps the League
          chrome (body.on-league shows the desktop subnav head row). */
       const FF_LEAGUE_KEYS = { league: 1, odds: 1, spotlight: 1, power: 1, rosters: 1, outlook: 1, storylines: 1, mscore: 1 };
+      /* Funnel: the landing view is baked into the HTML (no activateNav
+         call), so count it once shortly after load — delayed so a deep
+         link's own activation wins, deduped if the user already moved. */
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () {
+          try {
+            if (window.__ffLastToolView) return;
+            const act = document.querySelector("section.tab.active");
+            if (!act) return;
+            const key = Object.keys(NAVMAP).find(k => NAVMAP[k] === act.id);
+            if (!key) return;
+            window.__ffLastToolView = key; window.__ffLastToolViewAt = Date.now();
+            if (window.ffFunnel) window.ffFunnel("tool_view", { tool: key });
+          } catch (e) {}
+        }, 800);
+      });
       function activateNav(key, arg) {
         const viewKey = key === "risk" ? "lineup" : key;
+        /* Funnel: tool_view per major tab (Dec 19, 2026). Consecutive
+           repeats and rapid programmatic re-activations are deduped so
+           one landing counts once. */
+        try {
+          const ffNow = Date.now();
+          if (window.__ffLastToolView !== viewKey || ffNow - (window.__ffLastToolViewAt || 0) > 2000) {
+            window.__ffLastToolView = viewKey; window.__ffLastToolViewAt = ffNow;
+            if (window.ffFunnel) window.ffFunnel("tool_view", { tool: viewKey });
+          }
+        } catch (e) {}
         document.querySelectorAll("nav.mainnav > button, nav.mainnav .tools-btn").forEach(b => {
           const k = b.dataset.nav;
           b.setAttribute("aria-selected", (k === viewKey || (k === "tools" && !!TOOLKEYS[key])) ? "true" : "false");
@@ -9011,6 +9064,24 @@ ${rdP ? "" : `
         if (pct <= 0.05) headline = "Fair trade — values are within 5%";
         else if (pct <= 0.10) headline = `Close — slight edge to ${favored} (receives ${fmt(Math.round(diff))} more)`;
         else headline = `Lopsided — favors ${favored} by ${fmt(Math.round(diff))} value`;
+        /* Funnel: calculator_trade_graded (Dec 19, 2026). Debounced so
+           a burst of edits counts as the one settled grade; identical
+           re-grades are deduped. Side sizes + fairness band only — no
+           player names. */
+        try {
+          const ffBand = pct <= 0.05 ? "fair" : pct <= 0.10 ? "close" : "lopsided";
+          const ffSig = [calc.A.assets.length, calc.B.assets.length, ffBand, eaR, ebR, VALMODE].join("|");
+          if (window.__ffGradeSig !== ffSig) {
+            clearTimeout(window.__ffGradeTimer);
+            window.__ffGradeTimer = setTimeout(() => {
+              if (window.__ffGradeSig === ffSig) return;
+              window.__ffGradeSig = ffSig;
+              if (window.ffFunnel) window.ffFunnel("calculator_trade_graded", {
+                side_a_size: calc.A.assets.length, side_b_size: calc.B.assets.length,
+                fairness_band: ffBand, guest: guest ? "yes" : "no", valmode: VALMODE });
+            }, 1200);
+          }
+        } catch (e) {}
         const shareA = ea + eb ? Math.round(100 * ea / (ea + eb)) : 50;
         // balancing suggestion: a pick owned by the side receiving less
         // that best closes the gap — judged on the adjusted totals with
@@ -17434,20 +17505,36 @@ window.NMU_TEAMS = {"TB|RB":{"wk":14,"starter":"11584","snaps":{"11584":0.744,"9
          failure (both loaders surface failures in their catch and
          never reach this call). Platform only: no usernames, league
          names or league IDs are sent as event parameters. */
-      function ffTrackConnect(platform) {
+      function ffTrackConnect(platform, opts) {
         try { if (typeof gtag === "function") gtag("event", "league_connect", { platform: platform }); } catch (e) { /* analytics must never block a connect */ }
+        /* Funnel: connect_completed (Dec 19, 2026) separates a fresh
+           manual connect (the conversion) from quiet auto-reconnects
+           and league switches, which league_connect also counts.
+           League-size bucket only — no IDs or names. */
+        try {
+          const kind = opts && opts.landCommand ? "manual" : opts && opts.quiet ? "restore" : "switch";
+          let size = "unknown";
+          try {
+            const n = (window.CONN_LEAGUE && window.CONN_LEAGUE.league && window.CONN_LEAGUE.league.teams && window.CONN_LEAGUE.league.teams.length)
+              || (typeof DATA !== "undefined" && DATA && DATA.teams && DATA.teams.length) || 0;
+            if (n) size = n <= 8 ? "8_or_fewer" : n <= 10 ? "10" : n <= 12 ? "12" : n <= 14 ? "14" : "16_plus";
+          } catch (e) {}
+          if (window.ffFunnel) window.ffFunnel("connect_completed",
+            { platform: platform, connect_kind: kind, league_size: size });
+        } catch (e) {}
       }
       async function slpFindLeagues() {
         const inp = slpEl("slp-username");
         const name = (inp.value || "").trim();
         slpClearError();
         if (!name) { slpError("Enter your Sleeper username."); return; }
+        if (window.ffFunnel) window.ffFunnel("connect_started", { platform: "sleeper" });
         const btn = slpEl("slp-go");
         btn.disabled = true;
         btn.textContent = "Finding your leagues…";
         try {
           const user = await slpGet("/user/" + encodeURIComponent(name));
-          if (!user || !user.user_id) { slpError("Couldn't find that Sleeper username — check the spelling and try again."); return; }
+          if (!user || !user.user_id) { if (window.ffFunnel) window.ffFunnel("connect_failed", { platform: "sleeper", error_class: "username_not_found" }); slpError("Couldn't find that Sleeper username — check the spelling and try again."); return; }
           if (!slpState.season) {
             try {
               const st = await slpGet("/state/nfl");
@@ -17462,6 +17549,7 @@ window.NMU_TEAMS = {"TB|RB":{"wk":14,"starter":"11584","snaps":{"11584":0.744,"9
             usedSeason = slpState.season - 1;
           }
           if (!leagues || !leagues.length) {
+            if (window.ffFunnel) window.ffFunnel("connect_failed", { platform: "sleeper", error_class: "no_leagues" });
             slpError(`No fantasy leagues on this account for the ${slpState.season} or ${slpState.season - 1} season.`);
             return;
           }
@@ -17471,6 +17559,7 @@ window.NMU_TEAMS = {"TB|RB":{"wk":14,"starter":"11584","snaps":{"11584":0.744,"9
           await slpRenderLeagueList();
           slpShowStep("leagues");
         } catch (e) {
+          if (window.ffFunnel) window.ffFunnel("connect_failed", { platform: "sleeper", error_class: "api_error" });
           slpError("Sleeper isn't responding — try again in a minute.");
         } finally {
           btn.disabled = false;
@@ -18043,7 +18132,7 @@ window.NMU_TEAMS = {"TB|RB":{"wk":14,"starter":"11584","snaps":{"11584":0.744,"9
           applyMode(false);
           setConnectedLeague();
           slpClose();
-          ffTrackConnect("sleeper");
+          ffTrackConnect("sleeper", opts);
           /* Fresh weekly projections on every completed connect and
              every quiet session restore (both funnel through here);
              cached to one pull per week per session inside. */
@@ -18694,6 +18783,7 @@ window.NMU_TEAMS = {"TB|RB":{"wk":14,"starter":"11584","snaps":{"11584":0.744,"9
         const id = espnParseId(inp && inp.value);
         slpClearError();
         if (!id) { slpError("That doesn't look like an ESPN league ID or URL. Paste the full league URL, or just the leagueId number from it."); return; }
+        if (window.ffFunnel) window.ffFunnel("connect_started", { platform: "espn" });
         const btn = slpEl("espn-go");
         btn.disabled = true;
         btn.textContent = "Loading your league…";
@@ -18720,6 +18810,8 @@ window.NMU_TEAMS = {"TB|RB":{"wk":14,"starter":"11584","snaps":{"11584":0.744,"9
           espnRenderTeamPick(raw);
           slpShowStep("espnteam");
         } catch (e) {
+          if (window.ffFunnel) window.ffFunnel("connect_failed", { platform: "espn",
+            error_class: ["private", "notfound", "network"].includes(e.message) ? e.message : "api_error" });
           slpShowStep("espn");
           if (e.message === "private") slpError("That ESPN league is private. Private leagues need a different setup. If your league is public, double-check the league ID and try again.");
           else if (e.message === "notfound") slpError("We couldn't find an ESPN league with that ID. Double-check the leagueId number in your league URL and try again.");
@@ -18777,7 +18869,7 @@ window.NMU_TEAMS = {"TB|RB":{"wk":14,"starter":"11584","snaps":{"11584":0.744,"9
           applyMode(false);
           setConnectedLeague();
           slpClose();
-          ffTrackConnect("espn");
+          ffTrackConnect("espn", opts);
           /* Live-projections parity (Nov 2026): Sleeper sessions
              pull fresh weekly projections at connect; ESPN
              connects fire the same pool-keyed pull (it keys off
