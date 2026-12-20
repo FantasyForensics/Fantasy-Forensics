@@ -100,6 +100,11 @@ The tools are free during launch, and the free tools need no account. Joining th
 - [dynasty-values.csv](https://thefantasyforensics.com/dynasty-values.csv)
 - [pick-values.csv](https://thefantasyforensics.com/pick-values.csv)
 - [Insights](https://thefantasyforensics.com/insights/)
+- [Dynasty Glossary](https://thefantasyforensics.com/dynasty-glossary/): Dynasty terms explained — superflex, TE premium, orphan teams, competitive windows, value adjustment, taxi squads, FAAB, draft capital, tier breaks, age curves, target share, air yards, WOPR, snap share, route participation, dynasty vs keeper vs redraft, startup and dispersal drafts, best ball, IDP, devy and Campus to Canton. Term pages follow https://thefantasyforensics.com/dynasty-glossary/<term>/.
+- [Fantasy Forensics vs KeepTradeCut](https://thefantasyforensics.com/fantasy-forensics-vs-keeptradecut/)
+- [Fantasy Forensics vs FantasyCalc](https://thefantasyforensics.com/fantasy-forensics-vs-fantasycalc/)
+- [Fantasy Forensics vs DynastyProcess](https://thefantasyforensics.com/fantasy-forensics-vs-dynastyprocess/)
+- [Fantasy Forensics vs Dynasty Daddy](https://thefantasyforensics.com/fantasy-forensics-vs-dynasty-daddy/)
 - [Sitemap](https://thefantasyforensics.com/sitemap.xml): Every public page, including all player value pages and Insights articles.
 - [llms.txt](https://thefantasyforensics.com/llms.txt): The short version of this guide.
 

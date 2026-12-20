@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) — same GA4 property + owner opt-out gate as the main site -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LN6ZHJN6C"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+/* Consent Mode (Dec 19, 2026): analytics cookies off until the visitor
+   accepts in the app banner (choice stored as ff_consent, same origin). */
+try { gtag('consent', 'default', {analytics_storage: localStorage.getItem('ff_consent') === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'}); } catch (e) {}
+window.__ffGaOwners = ['thefantasyforensics@gmail.com'];
+try {
+  var ffGaQ = new URLSearchParams(location.search);
+  if (ffGaQ.get('ff_ga') === 'off') localStorage.setItem('ff_ga_off', '1');
+  if (ffGaQ.get('ff_ga') === 'on') localStorage.removeItem('ff_ga_off');
+  for (var ffK = 0; ffK < localStorage.length; ffK++) {
+    var ffKey = localStorage.key(ffK) || '';
+    if (ffKey.indexOf('firebase:authUser:') === 0) {
+      var ffU = JSON.parse(localStorage.getItem(ffKey) || 'null');
+      if (ffU && ffU.email && window.__ffGaOwners.indexOf(String(ffU.email).toLowerCase()) >= 0) localStorage.setItem('ff_ga_off', '1');
+    }
+  }
+  window.__ffGaOff = localStorage.getItem('ff_ga_off') === '1';
+} catch (e) { window.__ffGaOff = false; }
+if (!window.__ffGaOff) {
+  gtag('js', new Date());
+  gtag('config', 'G-0LN6ZHJN6C');
+}
+/* Funnel analytics (Dec 19, 2026): same helper + consent/owner rules
+   as the app. Static pages report their entry shape and CSV download
+   clicks; params are page type / file basename only, no personal data. */
+window.ffFunnel = function (name, params) {
+  try {
+    if (window.__ffGaOff) return;
+    if (typeof gtag === 'function') gtag('event', name, params || {});
+  } catch (e) {}
+};
+try {
+  var ffPath = location.pathname || '/';
+  var ffType = ffPath.indexOf('/vs/') === 0 ? 'vs'
+    : ffPath.indexOf('/players/') === 0 ? 'player' : 'static';
+  var ffEntry = { entry_path: ffPath, page_type: ffType };
+  var ffRef = '';
+  try { ffRef = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ffRef && ffRef !== location.hostname) ffEntry.referrer_host = ffRef;
+  var ffUtm = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+    var v = ffUtm.get(k); if (v) ffEntry[k] = String(v).slice(0, 80);
+  });
+  window.ffFunnel('landing_view', ffEntry);
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target && e.target.closest ? e.target.closest('a[download], a[href$=".csv"]') : null;
+      if (!a) return;
+      var file = (a.getAttribute('href') || '').split('/').pop().split('?')[0];
+      if (file) window.ffFunnel('download_click', { file: file, page_type: ffType });
+    } catch (err) {}
+  });
+} catch (e) {}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is WOPR in Dynasty Fantasy Football? | Fantasy Forensics</title>
+<meta name="description" content="Weighted Opportunity Rating: a combination of target share and air-yards share that captures a receiver's total claim on his passing offense.">
+<link rel="canonical" href="https://thefantasyforensics.com/dynasty-glossary/wopr/">
+<meta property="og:title" content="What Is WOPR in Dynasty Fantasy Football? | Fantasy Forensics">
+<meta property="og:description" content="Weighted Opportunity Rating: a combination of target share and air-yards share that captures a receiver's total claim on his passing offense.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://thefantasyforensics.com/dynasty-glossary/wopr/">
+<meta property="og:image" content="https://thefantasyforensics.com/og-image.png">
+<link rel="icon" href="https://thefantasyforensics.com/favicon.png">
+<style>
+:root{--bg:#0b0f16;--card:#121826;--line:#22304a;--txt:#e8edf5;--dim:#9fb0c7;--acc:#a3e635;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+header.site{display:flex;justify-content:space-between;align-items:center;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.logo{font-weight:800;font-size:19px;color:var(--txt)}.logo span{color:var(--acc)}
+nav.top a{margin-left:16px;font-size:14px}
+h1{font-size:30px;line-height:1.2;margin:6px 0 8px}h2{font-size:21px;margin:30px 0 10px}
+.sub{color:var(--dim);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right}
+.up{color:var(--acc)}.down{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:19px}.kv span{color:var(--dim);font-size:13px}
+.cta{background:#16240f;border:1px solid #3f6212;border-radius:12px;padding:16px 18px;margin:26px 0}
+.cta a{font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;color:var(--dim);font-size:13px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--dim);margin-right:6px}
+</style>
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    "name": "WOPR",
+    "description": "Weighted Opportunity Rating: a combination of target share and air-yards share that captures a receiver's total claim on his passing offense.",
+    "url": "https://thefantasyforensics.com/dynasty-glossary/wopr/",
+    "inDefinedTermSet": "https://thefantasyforensics.com/dynasty-glossary/"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Fantasy Forensics",
+        "item": "https://thefantasyforensics.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Dynasty Glossary",
+        "item": "https://thefantasyforensics.com/dynasty-glossary/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "WOPR",
+        "item": "https://thefantasyforensics.com/dynasty-glossary/wopr/"
+      }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a class="logo" href="https://thefantasyforensics.com/">Fantasy <span>Forensics</span></a><nav class="top"><a href="https://thefantasyforensics.com/players/">Rankings</a><a href="https://thefantasyforensics.com/risers-fallers/">Risers &amp; Fallers</a><a href="https://thefantasyforensics.com/">Trade Calculator</a></nav></header>
+
+<p class="sub"><a href="https://thefantasyforensics.com/dynasty-glossary/">Dynasty Glossary</a> › WOPR</p>
+<h1>WOPR</h1>
+<p><strong>Weighted Opportunity Rating: a combination of target share and air-yards share that captures a receiver's total claim on his passing offense.</strong></p>
+<p>WOPR combines how often a player is targeted with how far downfield those targets travel, weighting target share more heavily. The result is a single number for a receiver's share of his team's passing opportunity — the role stat that best tracks future fantasy production for wide receivers.</p><p>Why it matters in dynasty: WOPR leaders are usually the receivers their offenses are built around, and that role tends to persist across seasons. A young receiver posting strong WOPR without matching fantasy points is a classic buy-low profile; a veteran whose WOPR is fading is a sell before the points follow.</p>
+<h2>How Fantasy Forensics handles it</h2>
+<p>Usage context on player pages helps separate a real role change from a noisy week when values move. See <a href="https://thefantasyforensics.com/risers-fallers/">Risers &amp; Fallers</a>.</p>
+<div class="cta"><strong>Put it to work.</strong><br>
+Open the free <a href="https://thefantasyforensics.com/">Fantasy Forensics tools</a> — connect a Sleeper or ESPN league, or grade a trade as a guest.</div>
+<p class="sub">Related terms: <a href='https://thefantasyforensics.com/dynasty-glossary/target-share/'>Target Share</a> · <a href='https://thefantasyforensics.com/dynasty-glossary/air-yards/'>Air Yards</a> · <a href='https://thefantasyforensics.com/dynasty-glossary/route-participation/'>Route Participation</a> · <a href="https://thefantasyforensics.com/dynasty-glossary/">All glossary terms</a></p>
+<p class='sub'>More free tools: <a href='https://thefantasyforensics.com/command-center/'>Command Center</a> · <a href='https://thefantasyforensics.com/trade-calculator/'>Trade Calculator</a> · <a href='https://thefantasyforensics.com/power-rankings/'>Power Rankings</a> · <a href='https://thefantasyforensics.com/player-values/'>Player Values</a> · <a href='https://thefantasyforensics.com/waiver-targets/'>Waiver Targets</a> · <a href='https://thefantasyforensics.com/playoff-odds/'>Playoff Odds</a> · <a href='https://thefantasyforensics.com/manager-score/'>Manager Score</a> · <a href='https://thefantasyforensics.com/player-targets/'>Player Targets</a> · <a href='https://thefantasyforensics.com/real-trades/'>Real Trades</a> · <a href='https://thefantasyforensics.com/lineup-analyzer/'>Lineup Analyzer</a> · <a href='https://thefantasyforensics.com/rookie-pick-values/'>Rookie Pick Values</a> · <a href='https://thefantasyforensics.com/dynasty-values-download/'>Values CSV</a> · <a href='https://thefantasyforensics.com/draft-room/'>Draft Room</a> · <a href='https://thefantasyforensics.com/risers-fallers/'>Risers & Fallers</a> · <a href='https://thefantasyforensics.com/dynasty-glossary/'>Dynasty Glossary</a> · <a href='https://thefantasyforensics.com/players/'>Dynasty Rankings</a> · <a href='https://thefantasyforensics.com/insights/'>Insights</a></p>
+
+<h2>Free during launch</h2>
+<p>The Fantasy Forensics tools are free during launch — connect a Sleeper or ESPN league, or browse and grade trades as a guest with no account. Joining the founding list locks in founding pricing of $3.99/month or $29.99/year for life when premium opens.</p>
+
+<footer>Fantasy Forensics — free dynasty and redraft tools: trade grades, power rankings and player values, all from our proprietary algorithm. <a href="https://thefantasyforensics.com/">Open the tools</a> · Values last updated December 15, 2026.</footer>
+</div>
+</body>
+</html>
