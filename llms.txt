@@ -21,6 +21,7 @@ Fantasy Forensics helps fantasy football managers make trade and roster decision
 - [Player Targets](https://thefantasyforensics.com/player-targets/): Trade targets matched to your roster's weakest spots and your buy or sell stance.
 - [Real Trades](https://thefantasyforensics.com/real-trades/): Actual completed trades from real leagues, graded — what players really cost.
 - [Lineup Analyzer](https://thefantasyforensics.com/lineup-analyzer/): Your best starting lineup for the week, with injury designations and close calls flagged.
+- [Rookie Pick Values](https://thefantasyforensics.com/rookie-pick-values/): What every future rookie draft pick is worth in dynasty, by year, round and projected tier (early, mid, late), priced on the same scale as players.
 - [Insights](https://thefantasyforensics.com/insights/): Dynasty analysis articles — value recaps, trade market movers, and strategy guides, including how the value adjustment works.
 
 Inside the app, a connected league also gets: a lineup analyzer, waiver targets, a bye week planner, starters-at-risk alerts, team portfolio and next-move recommendations, player targets, counteroffer and upgrade finders, real-trade grades from actual completed trades, an opportunity radar, playoff odds and playoff path, schedule difficulty, league storylines, and a manager score for every team in the league.
