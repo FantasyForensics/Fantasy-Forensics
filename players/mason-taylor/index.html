@@ -28,6 +28,37 @@ if (!window.__ffGaOff) {
   gtag('js', new Date());
   gtag('config', 'G-0LN6ZHJN6C');
 }
+/* Funnel analytics (Dec 19, 2026): same helper + consent/owner rules
+   as the app. Static pages report their entry shape and CSV download
+   clicks; params are page type / file basename only, no personal data. */
+window.ffFunnel = function (name, params) {
+  try {
+    if (window.__ffGaOff) return;
+    if (typeof gtag === 'function') gtag('event', name, params || {});
+  } catch (e) {}
+};
+try {
+  var ffPath = location.pathname || '/';
+  var ffType = ffPath.indexOf('/vs/') === 0 ? 'vs'
+    : ffPath.indexOf('/players/') === 0 ? 'player' : 'static';
+  var ffEntry = { entry_path: ffPath, page_type: ffType };
+  var ffRef = '';
+  try { ffRef = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ffRef && ffRef !== location.hostname) ffEntry.referrer_host = ffRef;
+  var ffUtm = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+    var v = ffUtm.get(k); if (v) ffEntry[k] = String(v).slice(0, 80);
+  });
+  window.ffFunnel('landing_view', ffEntry);
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target && e.target.closest ? e.target.closest('a[download], a[href$=".csv"]') : null;
+      if (!a) return;
+      var file = (a.getAttribute('href') || '').split('/').pop().split('?')[0];
+      if (file) window.ffFunnel('download_click', { file: file, page_type: ffType });
+    } catch (err) {}
+  });
+} catch (e) {}
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
