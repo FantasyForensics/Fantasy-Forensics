@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) — same GA4 property + owner opt-out gate as the main site -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LN6ZHJN6C"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+/* Consent Mode (Dec 19, 2026): analytics cookies off until the visitor
+   accepts in the app banner (choice stored as ff_consent, same origin). */
+try { gtag('consent', 'default', {analytics_storage: localStorage.getItem('ff_consent') === 'granted' ? 'granted' : 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'}); } catch (e) {}
+window.__ffGaOwners = ['thefantasyforensics@gmail.com'];
+try {
+  var ffGaQ = new URLSearchParams(location.search);
+  if (ffGaQ.get('ff_ga') === 'off') localStorage.setItem('ff_ga_off', '1');
+  if (ffGaQ.get('ff_ga') === 'on') localStorage.removeItem('ff_ga_off');
+  for (var ffK = 0; ffK < localStorage.length; ffK++) {
+    var ffKey = localStorage.key(ffK) || '';
+    if (ffKey.indexOf('firebase:authUser:') === 0) {
+      var ffU = JSON.parse(localStorage.getItem(ffKey) || 'null');
+      if (ffU && ffU.email && window.__ffGaOwners.indexOf(String(ffU.email).toLowerCase()) >= 0) localStorage.setItem('ff_ga_off', '1');
+    }
+  }
+  window.__ffGaOff = localStorage.getItem('ff_ga_off') === '1';
+} catch (e) { window.__ffGaOff = false; }
+if (!window.__ffGaOff) {
+  gtag('js', new Date());
+  gtag('config', 'G-0LN6ZHJN6C');
+}
+/* Funnel analytics (Dec 19, 2026): same helper + consent/owner rules
+   as the app. Static pages report their entry shape and CSV download
+   clicks; params are page type / file basename only, no personal data. */
+window.ffFunnel = function (name, params) {
+  try {
+    if (window.__ffGaOff) return;
+    if (typeof gtag === 'function') gtag('event', name, params || {});
+  } catch (e) {}
+};
+try {
+  var ffPath = location.pathname || '/';
+  var ffType = ffPath.indexOf('/vs/') === 0 ? 'vs'
+    : ffPath.indexOf('/players/') === 0 ? 'player'
+    : ffPath.indexOf('/embed/') === 0 ? 'embed' : 'static';
+  var ffEntry = { entry_path: ffPath, page_type: ffType };
+  var ffRef = '';
+  try { ffRef = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ffRef && ffRef !== location.hostname) ffEntry.referrer_host = ffRef;
+  var ffUtm = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+    var v = ffUtm.get(k); if (v) ffEntry[k] = String(v).slice(0, 80);
+  });
+  window.ffFunnel('landing_view', ffEntry);
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target && e.target.closest ? e.target.closest('a[download], a[href$=".csv"]') : null;
+      if (!a) return;
+      var file = (a.getAttribute('href') || '').split('/').pop().split('?')[0];
+      if (file) window.ffFunnel('download_click', { file: file, page_type: ffType });
+    } catch (err) {}
+  });
+} catch (e) {}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drake Maye vs Amon-Ra St. Brown Dynasty Value — Who Is Worth More?</title>
+<meta name="description" content="Drake Maye (7,686) vs Amon-Ra St. Brown (7,627) in dynasty fantasy football: values, rankings, age, trend and whether a straight-up trade is fair, from Fantasy Forensics.">
+<link rel="canonical" href="https://thefantasyforensics.com/vs/drake-maye-vs-amon-ra-st-brown/">
+<meta property="og:title" content="Drake Maye vs Amon-Ra St. Brown Dynasty Value — Who Is Worth More?">
+<meta property="og:description" content="Drake Maye (7,686) vs Amon-Ra St. Brown (7,627) in dynasty fantasy football: values, rankings, age, trend and whether a straight-up trade is fair, from Fantasy Forensics.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://thefantasyforensics.com/vs/drake-maye-vs-amon-ra-st-brown/">
+<meta property="og:image" content="https://thefantasyforensics.com/og-image.png">
+<link rel="icon" href="https://thefantasyforensics.com/favicon.png">
+<style>
+:root{--bg:#0b0f16;--card:#121826;--line:#22304a;--txt:#e8edf5;--dim:#9fb0c7;--acc:#a3e635;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+header.site{display:flex;justify-content:space-between;align-items:center;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.logo{font-weight:800;font-size:19px;color:var(--txt)}.logo span{color:var(--acc)}
+nav.top a{margin-left:16px;font-size:14px}
+h1{font-size:30px;line-height:1.2;margin:6px 0 8px}h2{font-size:21px;margin:30px 0 10px}
+.sub{color:var(--dim);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right}
+.up{color:var(--acc)}.down{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:19px}.kv span{color:var(--dim);font-size:13px}
+.cta{background:#16240f;border:1px solid #3f6212;border-radius:12px;padding:16px 18px;margin:26px 0}
+.cta a{font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;color:var(--dim);font-size:13px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--dim);margin-right:6px}
+</style>
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Drake Maye vs Amon-Ra St. Brown Dynasty Value",
+    "url": "https://thefantasyforensics.com/vs/drake-maye-vs-amon-ra-st-brown/",
+    "description": "Drake Maye (7,686) vs Amon-Ra St. Brown (7,627) in dynasty fantasy football: values, rankings, age, trend and whether a straight-up trade is fair, from Fantasy Forensics.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Fantasy Forensics",
+      "url": "https://thefantasyforensics.com/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Fantasy Forensics",
+        "item": "https://thefantasyforensics.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Player Comparisons",
+        "item": "https://thefantasyforensics.com/vs/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Drake Maye vs Amon-Ra St. Brown",
+        "item": "https://thefantasyforensics.com/vs/drake-maye-vs-amon-ra-st-brown/"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Who is worth more in dynasty, Drake Maye or Amon-Ra St. Brown?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Drake Maye is worth more right now: 7,686 against 7,627 for Amon-Ra St. Brown, a gap of 59 (0.8%) in superflex, full-PPR dynasty values."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is a straight-up Drake Maye for Amon-Ra St. Brown trade fair?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes — at 7,686 to 7,627 the gap is 0.8%, close enough that neither side needs to add anything meaningful."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What format are these values for?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Superflex, full PPR dynasty values with a tight end premium. Connect your Sleeper or ESPN league in the Fantasy Forensics tools and every value is recalculated for your league's scoring and settings."
+        }
+      }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a class="logo" href="https://thefantasyforensics.com/">Fantasy <span>Forensics</span></a><nav class="top"><a href="https://thefantasyforensics.com/players/">Rankings</a><a href="https://thefantasyforensics.com/risers-fallers/">Risers &amp; Fallers</a><a href="https://thefantasyforensics.com/">Trade Calculator</a></nav></header>
+
+<p class="sub"><a href="https://thefantasyforensics.com/players/">Dynasty Rankings</a> › <a href="https://thefantasyforensics.com/vs/">Player Comparisons</a> › Drake Maye vs Amon-Ra St. Brown</p>
+<h1>Drake Maye vs Amon-Ra St. Brown: Dynasty Value</h1>
+<p class="sub">Superflex, full PPR dynasty values · Values last updated December 22, 2026</p>
+<div class="kv">
+<div><b>7,686</b><span><a href="https://thefantasyforensics.com/players/drake-maye/">Drake Maye</a> · QB5 · NE</span></div>
+<div><b>7,627</b><span><a href="https://thefantasyforensics.com/players/amon-ra-st-brown/">Amon-Ra St. Brown</a> · WR3 · DET</span></div>
+<div><b>59</b><span>Value gap (0.8%)</span></div>
+</div>
+<table>
+<tr><th></th><th class="num">Drake Maye</th><th class="num">Amon-Ra St. Brown</th></tr>
+<tr><td>Dynasty value</td><td class='num'>7,686</td><td class='num'>7,627</td></tr>
+<tr><td>Overall rank</td><td class='num'>#11</td><td class='num'>#12</td></tr>
+<tr><td>Positional rank</td><td class='num'>QB5</td><td class='num'>WR3</td></tr>
+<tr><td>Age</td><td class='num'>24</td><td class='num'>27</td></tr>
+<tr><td>Team</td><td class='num'>NE</td><td class='num'>DET</td></tr>
+<tr><td>Recent trend</td><td class='num'>+0.6%</td><td class='num'>-0.2%</td></tr>
+<tr><td>Status</td><td class='num'>Out</td><td class='num'>Out</td></tr>
+</table>
+<h2>Who is worth more?</h2>
+<p>This one is close to dead even. Drake Maye edges it at 7,686 to 7,627 — a gap of 59 (0.8%), inside the range where league settings, roster build and plain preference decide it. Straight up, neither side needs to add anything meaningful. If you prefer the lower-valued player, you are not overpaying in any way that matters. Drake Maye is also 3 years younger, which is part of why the board prices him ahead. Note: Drake Maye is currently designated Out — his value already reflects the absence. Note: Amon-Ra St. Brown is currently designated Out — his value already reflects the absence.</p>
+<p><strong>Drake Maye:</strong> Through Week 15: 22.9 points per game across 10 games this season.</p><p><strong>Amon-Ra St. Brown:</strong> Through Week 15: 18.8 points per game across 14 games this season. Usage: 80% snap share, 9.6 opportunities a game, usage rank #31 among RB/WR/TE, role falling 10% over his last 3 games.</p>
+<div class="cta"><strong>Grade this exact trade</strong><br>
+Open <a href="https://thefantasyforensics.com/?utm_source=vs-pages&utm_medium=comparison&utm_campaign=drake-maye-vs-amon-ra-st-brown#trade=ANY:11564~ANY:7547~f=1_1_0.5_4_0.04">Drake Maye for Amon-Ra St. Brown in the free Trade Calculator</a> — already loaded for you. Add picks or players to either side, or connect your league and the grade is priced in your scoring and settings.</div>
+<h2>Questions</h2>
+<h3>Who is worth more in dynasty, Drake Maye or Amon-Ra St. Brown?</h3><p>Drake Maye is worth more right now: 7,686 against 7,627 for Amon-Ra St. Brown, a gap of 59 (0.8%) in superflex, full-PPR dynasty values.</p><h3>Is a straight-up Drake Maye for Amon-Ra St. Brown trade fair?</h3><p>Yes — at 7,686 to 7,627 the gap is 0.8%, close enough that neither side needs to add anything meaningful.</p><h3>What format are these values for?</h3><p>Superflex, full PPR dynasty values with a tight end premium. Connect your Sleeper or ESPN league in the Fantasy Forensics tools and every value is recalculated for your league's scoring and settings.</p>
+<h2>Related comparisons</h2>
+<p><a href='https://thefantasyforensics.com/vs/jaxon-smith-njigba-vs-amon-ra-st-brown/'>Jaxon Smith-Njigba vs Amon-Ra St. Brown</a> · <a href='https://thefantasyforensics.com/vs/joe-burrow-vs-drake-maye/'>Joe Burrow vs Drake Maye</a> · <a href='https://thefantasyforensics.com/vs/jamarr-chase-vs-amon-ra-st-brown/'>Ja'Marr Chase vs Amon-Ra St. Brown</a> · <a href='https://thefantasyforensics.com/vs/brock-purdy-vs-drake-maye/'>Brock Purdy vs Drake Maye</a> · <a href='https://thefantasyforensics.com/vs/amon-ra-st-brown-vs-ceedee-lamb/'>Amon-Ra St. Brown vs CeeDee Lamb</a> · <a href='https://thefantasyforensics.com/vs/drake-maye-vs-trevor-lawrence/'>Drake Maye vs Trevor Lawrence</a></p>
+<p class="sub">Full board: <a href="https://thefantasyforensics.com/players/">Dynasty Rankings</a> · <a href="https://thefantasyforensics.com/player-values/">Player Values</a> · <a href="https://thefantasyforensics.com/trade-calculator/">Trade Calculator</a> · <a href="https://thefantasyforensics.com/vs/">All Player Comparisons</a></p>
+
+<h2>Free during launch</h2>
+<p>The Fantasy Forensics tools are free during launch — connect a Sleeper or ESPN league, or browse and grade trades as a guest with no account. Joining the founding list locks in founding pricing of $3.99/month or $29.99/year for life when premium opens.</p>
+
+<footer>Fantasy Forensics — free dynasty and redraft tools: trade grades, power rankings and player values, all from our proprietary algorithm. <a href="https://thefantasyforensics.com/">Open the tools</a> · Values last updated December 22, 2026.</footer>
+</div>
+</body>
+</html>
